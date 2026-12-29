@@ -241,7 +241,46 @@ function tasksPage(){let list=role==='agent'?tasksFor(agentEmail):state.tasks;le
 function filterStatus(v){let all=state.tasks;let list=role==='agent'?tasksFor(agentEmail):all;let filtered=list.filter(t=>!v||t.status===v);let rows=filtered.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Open Survey</button></td></tr>`}).join('');let tb=document.querySelector('#main .tablewrap');if(tb)tb.innerHTML=table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}
 function customersPage(){let rows=state.customers.map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.name)}</td><td>${esc(c.region)}</td><td>${esc(c.product)}</td><td>${stat(c.service)}</td><td>${esc(c.priority)}</td></tr>`).join('');return heading('MASTER DATA','Customer Database','Kelola master pelanggan untuk kebutuhan assignment.',`<button class="primary" onclick="openCustomer()">＋ Add Customer</button><button class="ghost" onclick="document.getElementById('csvfile').click()">Import CSV</button><input hidden type="file" id="csvfile" accept=".csv" onchange="importCustomers(event)">`)+`<div class="notice">Gunakan data dummy saja pada prototype. Jangan mengunggah data pelanggan asli.</div><div class="panel"><div class="toolbar"><input class="field grow" placeholder="Cari customer..." oninput="filter=this.value;renderCustomerFilter()"></div>${table(['Customer ID','Phone','Customer Name','Region','Product','Service','Priority'],rows)}</div>`}
 function renderCustomerFilter(){let q=document.querySelector('.toolbar input').value.toLowerCase();let rows=state.customers.filter(c=>[c.id,c.phone,c.name,c.region].join(' ').toLowerCase().includes(q)).map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.name)}</td><td>${esc(c.region)}</td><td>${esc(c.product)}</td><td>${stat(c.service)}</td><td>${esc(c.priority)}</td></tr>`).join('');document.querySelector('.tablewrap').innerHTML=table(['Customer ID','Phone','Customer Name','Region','Product','Service','Priority'],rows)}
-function agentsPage(){let rows=state.agents.map(a=>{let m=metrics(tasksFor(a.email));return `<tr><td><b>${esc(a.id)}</b></td><td>${esc(a.name)}</td><td>${esc(a.email)}</td><td>${esc(a.region)}</td><td>${a.target}</td><td>${stat(a.status)}</td><td>${m.done}/${m.assigned}</td></tr>`}).join('');return heading('USER ADMINISTRATION','Agent Management','Kelola agent, wilayah, dan target harian.',`<button class="primary" onclick="openAgent()">＋ Add Agent</button>`)+`<div class="panel">${table(['Agent ID','Name','Company Email (demo)','Region','Daily Target','Status','Completed / Assigned'],rows)}</div>`}
+
+function agentsPage(){
+  let rows=state.agents.map(a=>{
+    let m=metrics(tasksFor(a.email));
+    let isActive=a.status==='Active';
+
+    return `<tr>
+      <td><b>${esc(a.id)}</b></td>
+      <td>${esc(a.name)}</td>
+      <td>${esc(a.email)}</td>
+      <td>${esc(a.region)}</td>
+      <td>${a.target}</td>
+      <td>${stat(a.status)}</td>
+      <td>${m.done}/${m.assigned}</td>
+      <td>
+        <button class="ghost" onclick="openEditAgent('${esc(a.id)}')">
+          Edit
+        </button>
+        <button class="${isActive?'ghost':'primary'}"
+          onclick="setAgentStatus('${esc(a.id)}','${isActive?'Inactive':'Active'}')">
+          ${isActive?'Nonaktifkan':'Aktifkan'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return heading(
+    'USER ADMINISTRATION',
+    'Agent Management',
+    'Kelola akun, email, wilayah, dan status Agent.',
+    `<button class="primary" onclick="openAgent()">＋ Add Agent</button>`
+  )+
+  `<div class="panel">
+    ${table(
+      ['Agent ID','Name','Company Email','Region','Daily Target','Status','Completed / Assigned','Action'],
+      rows
+    )}
+  </div>`;
+}
+
 function followupsPage(){let rows=state.tasks.filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Update</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
 function performancePage(){let rows=state.agents.map(a=>{let m=metrics(tasksFor(a.email)),pct=m.assigned?Math.round(m.done/m.assigned*100):0,contact=tasksFor(a.email).filter(t=>t.outcome==='Reached').length,cr=m.attempted?Math.round(contact/m.attempted*100):0;return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${a.target}</td><td>${m.assigned}</td><td>${m.attempted}</td><td>${m.done}</td><td>${cr}%</td><td><b>${pct}%</b></td><td><div class="progress" style="width:85px"><span style="width:${pct}%"></span></div></td></tr>`}).join('');let m=metrics(state.tasks);return heading('MANAGEMENT REPORT','Agent Performance','Ringkasan productivity dan kualitas aktivitas survey.')+`<div class="notice">Angka pada halaman ini merupakan simulasi. Power BI belum terhubung pada prototype.</div><div class="cards">${card('Total Agent',state.agents.length,'Agent demo aktif')}${card('Total Attempts',m.attempted,'Pernah dicoba dihubungi')}${card('Completed Survey',m.done,'Survey tersimpan')}${card('Overall Completion',m.assigned?Math.round(m.done/m.assigned*100)+'%':'0%','Completed / Assigned')}</div><div class="panel"><div class="panelhead"><h3>Productivity by Agent</h3><button class="ghost smallbtn" onclick="exportCSV()">Export CSV</button></div>${table(['Agent / Region','Daily Target','Assigned','Attempted','Completed','Contact Rate','Achievement','Progress'],rows)}</div><div class="grid2" style="margin-top:15px"><div class="panel"><h3 style="font-size:14px">Performance Notes</h3><p class="muted">Completion rate = completed survey ÷ assigned task.</p><p class="muted">Contact rate = reached ÷ attempted.</p></div><div class="panel"><h3 style="font-size:14px">Data Governance</h3><p class="muted">Untuk live version, setiap agent hanya boleh mengakses assignment miliknya. Admin dan supervisor memiliki akses sesuai peran.</p></div></div>`}
 function openModal(content) {
