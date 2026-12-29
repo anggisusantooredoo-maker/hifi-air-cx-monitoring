@@ -818,6 +818,38 @@ async function initAuth() {
 }
 
 
+async function loadCustomersFromDatabase() {
+  try {
+    const { data, error } = await window.hifiSupabase
+      .from('customers')
+      .select('id,customer_id,phone,name,region,area,alternate_phone,product,service_status,priority')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    state.customers = (data || []).map(c => ({
+      id: c.customer_id,
+      dbId: c.id,
+      phone: c.phone || '',
+      name: c.name || '',
+      region: c.region || '',
+      area: c.area || c.region || '',
+      alternate_phone: c.alternate_phone || '',
+      product: c.product || 'HiFi Air',
+      service: c.service_status || 'Active',
+      priority: c.priority || 'Normal'
+    }));
+
+    console.log('CUSTOMERS LOADED:', state.customers.length);
+    return true;
+
+  } catch (error) {
+    console.error('CUSTOMER DATABASE ERROR:', error);
+    alert('Gagal memuat Customer Database: ' + error.message);
+    return false;
+  }
+}
+
 async function loadUserProfile(user) {
   const loginScreen = document.getElementById('loginScreen');
   const loginError = document.getElementById('loginError');
@@ -871,7 +903,8 @@ async function loadUserProfile(user) {
     loginScreen.style.display = 'none';
     loginError.textContent = '';
 
-    render();
+   await loadCustomersFromDatabase();
+render();
 
   } catch (err) {
     loginError.textContent = 'SYSTEM ERROR: ' + err.message;
