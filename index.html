@@ -245,44 +245,66 @@ async function initAuth() {
   });
 }
 
+
 async function loadUserProfile(user) {
-  
-async function loadUserProfile(user) {
+  const loginScreen = document.getElementById('loginScreen');
   const loginError = document.getElementById('loginError');
 
-  const { data: profile, error } = await window.hifiSupabase
-    .from('agents')
-    .select('id,name,email,role,status')
-    .eq('id', user.id)
-    .single();
+  loginScreen.style.display = 'flex';
+  loginError.textContent = 'Checking Supervisor account...';
 
-  if (error || !profile || profile.status !== 'Active') {
-    await window.hifiSupabase.auth.signOut();
-    loginError.textContent =
-      error ? error.message : 'Account inactive or not found.';
-    document.getElementById('loginScreen').style.display = 'flex';
-    return;
+  try {
+    const { data: profile, error } = await window.hifiSupabase
+      .from('agents')
+      .select('id,name,email,role,status')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (error) {
+      loginError.textContent =
+        'PROFILE ERROR: ' + error.message +
+        ' | Code: ' + error.code;
+      console.error('PROFILE ERROR:', error);
+      return;
+    }
+
+    if (!profile) {
+      loginError.textContent =
+        'PROFILE NOT FOUND. Auth UID does not match agents.id.';
+      return;
+    }
+
+    if (profile.status !== 'Active') {
+      loginError.textContent =
+        'ACCOUNT INACTIVE. Status: ' + profile.status;
+      return;
+    }
+
+    if (!['supervisor', 'management', 'agent'].includes(profile.role)) {
+      loginError.textContent = 'INVALID ROLE: ' + profile.role;
+      return;
+    }
+
+    role = profile.role === 'supervisor' ? 'admin' : profile.role;
+    agentEmail = profile.email;
+
+    document.getElementById('avatar').textContent =
+      profile.name.substring(0, 2).toUpperCase();
+
+    const roleLabel = document.getElementById('userRoleLabel');
+    if (roleLabel) {
+      roleLabel.textContent = profile.role.toUpperCase();
+    }
+
+    loginScreen.style.display = 'none';
+    loginError.textContent = '';
+
+    render();
+
+  } catch (err) {
+    loginError.textContent = 'SYSTEM ERROR: ' + err.message;
+    console.error('LOGIN SYSTEM ERROR:', err);
   }
-
-  if (!['supervisor', 'management', 'agent'].includes(profile.role)) {
-    await window.hifiSupabase.auth.signOut();
-    loginError.textContent = 'Access denied.';
-    document.getElementById('loginScreen').style.display = 'flex';
-    return;
-  }
-
-  role = profile.role === 'supervisor' ? 'admin' : profile.role;
-  agentEmail = profile.email;
-
-  document.getElementById('avatar').textContent =
-    profile.name.substring(0, 2).toUpperCase();
-
-  document.getElementById('userRoleLabel').textContent =
-    profile.role.toUpperCase();
-
-  document.getElementById('loginScreen').style.display = 'none';
-
-  render();
 }
 
 window.logoutUser = async function() {
@@ -300,15 +322,6 @@ window.logoutUser = async function() {
     alert('Logout error: ' + err.message);
   }
 };
-  const { error } = await window.hifiSupabase.auth.signOut();
-
-  if (error) {
-    alert('Logout failed: ' + error.message);
-    return;
-  }
-
-  location.reload();
-}
 
 initAuth();
 </script>
