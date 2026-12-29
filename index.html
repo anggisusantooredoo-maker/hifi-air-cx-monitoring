@@ -24,10 +24,26 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
 @media(max-width:520px){.cards{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:13px}.metric{font-size:23px}.heading{display:block}.heading .actions{margin-top:12px}.formgrid{grid-template-columns:1fr}.formgroup.full{grid-column:auto}.topright .pill{display:none}}
 </style></head>
 <body>
+
 <header class="top">
- <div class="brand"><div class="logo">H</div><div>HiFi Air <span style="color:var(--green)">CX</span> <span class="muted" style="font-weight:500">Monitoring</span></div></div>
- <div class="topright"><span class="pill">PROTOTYPE · DEMO DATA</span><select id="roleSelect" class="field" style="min-width:130px;padding:7px" onchange="switchRole(this.value)"><option value="admin">Admin / CX</option><option value="agent">Agent View</option><option value="management">Management</option></select><div class="avatar" id="avatar">AD</div></div>
+  <div class="brand">
+    <div class="logo">H</div>
+    <div>
+      HiFi Air
+      <span style="color:var(--green)">CX</span>
+      <span class="muted" style="font-weight:500">Monitoring</span>
+    </div>
+  </div>
+
+  <div class="topright">
+    <span class="pill" id="userRoleLabel">SUPERVISOR</span>
+    <div class="avatar" id="avatar">AS</div>
+    <button class="field" type="button" onclick="logoutUser()">
+      Logout
+    </button>
+  </div>
 </header>
+
 <div class="shell">
 <aside>
  <div class="navlabel">WORKSPACE</div>
@@ -230,6 +246,8 @@ async function initAuth() {
 }
 
 async function loadUserProfile(user) {
+  
+async function loadUserProfile(user) {
   const loginError = document.getElementById('loginError');
 
   const { data: profile, error } = await window.hifiSupabase
@@ -259,23 +277,26 @@ async function loadUserProfile(user) {
   document.getElementById('avatar').textContent =
     profile.name.substring(0, 2).toUpperCase();
 
+  document.getElementById('userRoleLabel').textContent =
+    profile.role.toUpperCase();
+
   document.getElementById('loginScreen').style.display = 'none';
 
   render();
 }
 
-initAuth();
-</script>
-</body>
-</html>
+async function logoutUser() {
+  const { error } = await window.hifiSupabase.auth.signOut();
 
+  if (error) {
+    alert('Logout failed: ' + error.message);
+    return;
+  }
 
-async function loadUserProfile(user) {
-  // kode pengecekan profil
+  location.reload();
 }
 
 initAuth();
 </script>
 </body>
 </html>
-</script></body></html>
