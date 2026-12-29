@@ -447,6 +447,155 @@ async function saveAgent(e) {
   }
 }
 
+function openEditAgent(agentId) {
+  const a = state.agents.find(x => x.id === agentId);
+  if (!a) return alert('Agent tidak ditemukan.');
+
+  openModal(`
+    <h2>Edit Agent</h2>
+    <form onsubmit="saveEditedAgent(event)">
+      <input type="hidden" name="agent_id" value="${esc(a.id)}">
+      <input type="hidden" name="status" value="${esc(a.status)}">
+
+      <div class="formgrid">
+        <div class="formgroup">
+          <label>Agent Name</label>
+          <input name="name" value="${esc(a.name)}" required>
+        </div>
+
+        <div class="formgroup">
+          <label>Company Email / Login</label>
+          <input type="email" name="email" value="${esc(a.email)}" required>
+        </div>
+
+        <div class="formgroup">
+          <label>Region</label>
+          <input name="region" value="${esc(a.region)}" required>
+        </div>
+
+        <div class="formgroup">
+          <label>Daily Target</label>
+          <input type="number" name="target"
+            value="${Number(a.target || 30)}"
+            min="1" max="500" required>
+        </div>
+      </div>
+
+      <div class="modalfoot">
+        <button type="button" class="ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="primary">Save Changes</button>
+      </div>
+    </form>
+  `);
+}
+
+
+async function saveEditedAgent(e) {
+  e.preventDefault();
+
+  const form = new FormData(e.target);
+  const button = e.target.querySelector('button[type="submit"]');
+
+  const payload = {
+    agent_id: String(form.get('agent_id')),
+    name: String(form.get('name')).trim(),
+    email: String(form.get('email')).trim().toLowerCase(),
+    region: String(form.get('region')).trim(),
+    daily_target: Number(form.get('target')),
+    status: String(form.get('status'))
+  };
+
+  if (!payload.name || !payload.email || !payload.region ||
+      !Number.isInteger(payload.daily_target) ||
+      payload.daily_target < 1 || payload.daily_target > 500) {
+    return alert('Periksa kembali data Agent.');
+  }
+
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const { data, error } =
+      await window.hifiSupabase.functions.invoke('manage-agent', {
+        body: payload
+      });
+
+    if (error) throw new Error(error.message);
+    if (!data?.success) throw new Error(data?.error || 'Update gagal');
+
+    alert('Data Agent berhasil diperbarui.');
+
+    closeModal();
+    await loadAgentsFromDatabase();
+
+  } catch (err) {
+    alert('Gagal memperbarui Agent: ' + err.message);
+    console.error('EDIT AGENT ERROR:', err);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save Changes';
+  }
+}
+
+
+async function setAgentStatus(agentId, newStatus) {
+  const a = state.agents.find(x => x.id === agentId);
+  if (!a) return alert('Agent tidak ditemukan.');
+
+  const action = newStatus === 'Inactive' ? 'menonaktifkan' : 'mengaktifkan kembali';
+
+  if (!confirm('Apakah Anda yakin ingin ' + action + ' Agent ' + a.name + '?')) {
+    return;
+  }
+
+  try {
+    const { data, error } =
+      await window.hifiSupabase.functions.invoke('manage-agent', {
+        body: {
+          agent_id: a.id,
+          name: a.name,
+          email: a.email,
+          region: a.region,
+          daily_target: Number(a.target || 30),
+          status: newStatus
+        }
+      });
+
+    if (error) throw new Error(error.message);
+    if (!data?.success) throw new Error(data?.error || 'Perubahan status gagal');
+
+    alert('Status Agent berhasil diubah menjadi ' + newStatus + '.');
+
+    await loadAgentsFromDatabase();
+
+  } catch (err) {
+    alert('Gagal mengubah status Agent: ' + err.message);
+    console.error('AGENT STATUS ERROR:', err);
+  }
+}
+
+
+async function loadAgentsFromDatabase() {
+  const { data, error } = await window.hifiSupabase
+    .from('agents')
+    .select('*')
+    .order('name');
+
+  if (error) throw error;
+
+  state.agents = data.map(a => ({
+    id: a.id,
+    name: a.name,
+    email: a.email,
+    region: a.region,
+    target: a.daily_target,
+    status: a.status
+  }));
+
+  save();
+  render();
+}
+
 function importCustomers(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let lines=reader.result.trim().split(/\r?\n/).slice(1);lines.forEach(line=>{let [id,phone,name,region,product,service,priority]=line.split(',').map(x=>x.trim());if(id&&phone&&!state.customers.some(c=>c.id===id))state.customers.push({id,phone,name,region,product:product||'HiFi Air',service:service||'Active',priority:priority||'Normal'})});save();render()};reader.readAsText(file)}
 function exportCSV(){let rows=[['AssignmentID','CustomerID','PhoneNumber','Region','AgentEmail','AssignmentDate','Status','Attempts','ContactOutcome','SurveyResult','IssueCategory','SatisfactionScore','Remarks','CallbackDate'],...state.tasks.map(t=>{let c=customer(t.customerId);return [t.id,t.customerId,c.phone,c.region,t.agent,t.date,t.status,t.attempts,t.outcome,t.survey,t.issue,t.score,t.remarks,t.callback]})];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hifi-cx-assignments-demo.csv';a.click();URL.revokeObjectURL(a.href)}
 
