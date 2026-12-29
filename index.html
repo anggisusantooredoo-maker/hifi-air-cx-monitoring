@@ -883,6 +883,60 @@ async function loadUserProfile(user) {
       return;
     }
 
+async function loadAssignmentsFromDatabase() {
+  try {
+    // Ambil data Agent dari database
+    const { data: agents, error: agentError } =
+      await window.hifiSupabase
+        .from('agents')
+        .select('id,name,email,region,daily_target,status');
+
+    if (agentError) throw agentError;
+
+    state.agents = (agents || []).map(a => ({
+      id: a.id,
+      name: a.name,
+      email: a.email,
+      region: a.region,
+      target: a.daily_target,
+      status: a.status
+    }));
+
+    // Ambil data penugasan
+    const { data: assignments, error } =
+      await window.hifiSupabase
+        .from('assignments')
+        .select('id,customer_id,agent_id,assignment_date,status,attempts')
+        .order('assignment_date', { ascending: false });
+
+    if (error) throw error;
+
+    // Ubah format database menjadi format yang digunakan aplikasi
+    state.tasks = (assignments || []).map(t => {
+      const c = state.customers.find(x => x.dbId === t.customer_id);
+      const a = state.agents.find(x => x.id === t.agent_id);
+
+      return {
+        id: t.id,
+        customerId: c ? c.id : '',
+        agent: a ? a.email : '',
+        date: t.assignment_date || '',
+        status: t.status || 'Assigned',
+        attempts: t.attempts || 0
+      };
+    });
+
+    console.log('ASSIGNMENTS LOADED:', state.tasks.length);
+
+    return true;
+
+  } catch (error) {
+    console.error('ASSIGNMENTS DATABASE ERROR:', error);
+    alert('Gagal memuat Daily Assignments: ' + error.message);
+    return false;
+  }
+}
+
     if (!profile) {
       loginError.textContent =
         'PROFILE NOT FOUND. Auth UID does not match agents.id.';
@@ -915,6 +969,7 @@ async function loadUserProfile(user) {
     loginError.textContent = '';
 
    await loadCustomersFromDatabase();
+await loadAssignmentsFromDatabase();
 render();
 
   } catch (err) {
