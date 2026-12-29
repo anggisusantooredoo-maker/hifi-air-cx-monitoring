@@ -40,9 +40,59 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
  <button class="nav" data-page="performance" onclick="go('performance')"><span class="ico">▥</span> Agent Performance</button>
  <div class="sidefoot"><b>Demo environment</b><br>Data hanya tersimpan di browser ini. Bukan database online bersama.</div>
 </aside>
+<div id="loginScreen" style="
+display:none;
+position:fixed;
+inset:0;
+z-index:9999;
+background:#f4f7f5;
+align-items:center;
+justify-content:center;
+padding:20px;
+">
+  <div style="
+  background:white;
+  width:100%;
+  max-width:400px;
+  padding:32px;
+  border-radius:18px;
+  box-shadow:0 10px 40px rgba(0,0,0,.08);
+  ">
+    <div style="font-size:25px;font-weight:800;color:#087b52">
+      HiFi Air CX
+    </div>
+    <p style="color:#718078;margin-bottom:25px">
+      Monitoring System · Secure Login
+    </p>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email"
+        class="field" required
+        placeholder="Enter your company email"
+        style="width:100%;margin:8px 0 18px">
+
+      <label>Password</label>
+      <input id="loginPassword" type="password"
+        class="field" required
+        placeholder="Enter your password"
+        style="width:100%;margin:8px 0 20px">
+
+      <button type="submit" class="btn primary"
+        style="width:100%">
+        Sign In
+      </button>
+
+      <p id="loginError"
+        style="color:#d33;font-size:13px;margin-top:15px">
+      </p>
+    </form>
+  </div>
+</div>
+
 <main id="main"></main>
 </div>
-<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<div class="modalback" id="modalback">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
