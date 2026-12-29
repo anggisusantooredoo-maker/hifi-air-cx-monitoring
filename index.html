@@ -244,8 +244,35 @@ function renderCustomerFilter(){let q=document.querySelector('.toolbar input').v
 function agentsPage(){let rows=state.agents.map(a=>{let m=metrics(tasksFor(a.email));return `<tr><td><b>${esc(a.id)}</b></td><td>${esc(a.name)}</td><td>${esc(a.email)}</td><td>${esc(a.region)}</td><td>${a.target}</td><td>${stat(a.status)}</td><td>${m.done}/${m.assigned}</td></tr>`}).join('');return heading('USER ADMINISTRATION','Agent Management','Kelola agent, wilayah, dan target harian.',`<button class="primary" onclick="openAgent()">＋ Add Agent</button>`)+`<div class="panel">${table(['Agent ID','Name','Company Email (demo)','Region','Daily Target','Status','Completed / Assigned'],rows)}</div>`}
 function followupsPage(){let rows=state.tasks.filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Update</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
 function performancePage(){let rows=state.agents.map(a=>{let m=metrics(tasksFor(a.email)),pct=m.assigned?Math.round(m.done/m.assigned*100):0,contact=tasksFor(a.email).filter(t=>t.outcome==='Reached').length,cr=m.attempted?Math.round(contact/m.attempted*100):0;return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${a.target}</td><td>${m.assigned}</td><td>${m.attempted}</td><td>${m.done}</td><td>${cr}%</td><td><b>${pct}%</b></td><td><div class="progress" style="width:85px"><span style="width:${pct}%"></span></div></td></tr>`}).join('');let m=metrics(state.tasks);return heading('MANAGEMENT REPORT','Agent Performance','Ringkasan productivity dan kualitas aktivitas survey.')+`<div class="notice">Angka pada halaman ini merupakan simulasi. Power BI belum terhubung pada prototype.</div><div class="cards">${card('Total Agent',state.agents.length,'Agent demo aktif')}${card('Total Attempts',m.attempted,'Pernah dicoba dihubungi')}${card('Completed Survey',m.done,'Survey tersimpan')}${card('Overall Completion',m.assigned?Math.round(m.done/m.assigned*100)+'%':'0%','Completed / Assigned')}</div><div class="panel"><div class="panelhead"><h3>Productivity by Agent</h3><button class="ghost smallbtn" onclick="exportCSV()">Export CSV</button></div>${table(['Agent / Region','Daily Target','Assigned','Attempted','Completed','Contact Rate','Achievement','Progress'],rows)}</div><div class="grid2" style="margin-top:15px"><div class="panel"><h3 style="font-size:14px">Performance Notes</h3><p class="muted">Completion rate = completed survey ÷ assigned task.</p><p class="muted">Contact rate = reached ÷ attempted.</p></div><div class="panel"><h3 style="font-size:14px">Data Governance</h3><p class="muted">Untuk live version, setiap agent hanya boleh mengakses assignment miliknya. Admin dan supervisor memiliki akses sesuai peran.</p></div></div>`}
-function openModal(content){document.getElementById('modal').innerHTML=content;document.getElementById('modalback').style.display='flex'}
-function closeModal(){document.getElementById('modalback').style.display='none'}
+function openModal(content) {
+  const backdrop = document.getElementById('modalback');
+
+  backdrop.innerHTML = `
+    <div id="modal" style="
+      background: white;
+      color: #172b24;
+      width: min(620px, 90vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 16px;
+      box-sizing: border-box;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 100000;
+    ">
+      ${content}
+    </div>
+  `;
+
+  backdrop.style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modalback').style.display = 'none';
+}
 function openSurvey(id){let t=state.tasks.find(x=>x.id===id),c=customer(t.customerId);openModal(`<h2>Customer Survey</h2><div class="sub">${esc(c.phone)} · ${esc(c.region)} · ${esc(t.id)}</div><form onsubmit="saveSurvey(event,'${id}')"><div class="formgrid">
 <div class="formgroup"><label>Customer Phone</label><input value="${esc(c.phone)}" disabled></div>
 <div class="formgroup"><label>Assigned Agent</label><input value="${esc(agent(t.agent).name)}" disabled></div>
