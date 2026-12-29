@@ -180,9 +180,95 @@ function openAgent(){openModal(`<h2>Add Agent</h2><form onsubmit="saveAgent(even
 function saveAgent(e){e.preventDefault();let f=new FormData(e.target);state.agents.push({id:f.get('id'),name:f.get('name'),email:f.get('email'),region:f.get('region'),target:Number(f.get('target')),status:'Active'});save();closeModal();render()}
 function importCustomers(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let lines=reader.result.trim().split(/\r?\n/).slice(1);lines.forEach(line=>{let [id,phone,name,region,product,service,priority]=line.split(',').map(x=>x.trim());if(id&&phone&&!state.customers.some(c=>c.id===id))state.customers.push({id,phone,name,region,product:product||'HiFi Air',service:service||'Active',priority:priority||'Normal'})});save();render()};reader.readAsText(file)}
 function exportCSV(){let rows=[['AssignmentID','CustomerID','PhoneNumber','Region','AgentEmail','AssignmentDate','Status','Attempts','ContactOutcome','SurveyResult','IssueCategory','SatisfactionScore','Remarks','CallbackDate'],...state.tasks.map(t=>{let c=customer(t.customerId);return [t.id,t.customerId,c.phone,c.region,t.agent,t.date,t.status,t.attempts,t.outcome,t.survey,t.issue,t.score,t.remarks,t.callback]})];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hifi-cx-assignments-demo.csv';a.click();URL.revokeObjectURL(a.href)}
+
 async function initAuth() {
-  // kode login
+  const loginScreen = document.getElementById('loginScreen');
+  const loginForm = document.getElementById('loginForm');
+  const loginError = document.getElementById('loginError');
+
+  loginScreen.style.display = 'flex';
+
+  const { data, error } =
+    await window.hifiSupabase.auth.getSession();
+
+  if (error) {
+    loginError.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    await loadUserProfile(data.session.user);
+  }
+
+  loginForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    loginError.textContent = 'Signing in...';
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    const { data, error } =
+      await window.hifiSupabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      loginError.textContent = error.message;
+      return;
+    }
+
+    await loadUserProfile(data.user);
+  });
+
+  window.hifiSupabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') {
+      loginScreen.style.display = 'flex';
+    }
+  });
 }
+
+async function loadUserProfile(user) {
+  const loginError = document.getElementById('loginError');
+
+  const { data: profile, error } = await window.hifiSupabase
+    .from('agents')
+    .select('id,name,email,role,status')
+    .eq('id', user.id)
+    .single();
+
+  if (error || !profile || profile.status !== 'Active') {
+    await window.hifiSupabase.auth.signOut();
+    loginError.textContent =
+      error ? error.message : 'Account inactive or not found.';
+    document.getElementById('loginScreen').style.display = 'flex';
+    return;
+  }
+
+  if (!['supervisor', 'management', 'agent'].includes(profile.role)) {
+    await window.hifiSupabase.auth.signOut();
+    loginError.textContent = 'Access denied.';
+    document.getElementById('loginScreen').style.display = 'flex';
+    return;
+  }
+
+  role = profile.role === 'supervisor' ? 'admin' : profile.role;
+  agentEmail = profile.email;
+
+  document.getElementById('avatar').textContent =
+    profile.name.substring(0, 2).toUpperCase();
+
+  document.getElementById('loginScreen').style.display = 'none';
+
+  render();
+}
+
+initAuth();
+</script>
+</body>
+</html>
+
 
 async function loadUserProfile(user) {
   // kode pengecekan profil
