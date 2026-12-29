@@ -235,11 +235,27 @@ function tasksPage(){let list=role==='agent'?tasksFor(agentEmail):state.tasks;le
  return heading(role==='agent'?'AGENT WORKSPACE':'CX OPERATIONS','Daily Assignments',role==='agent'?'Daftar pelanggan yang ditugaskan kepada Anda.':'Kelola distribusi tugas survey harian.',role==='agent'?'':`<button class="primary" onclick="openAssign()">＋ Assign Task</button>`)
  +`<div class="cards">${card('Assigned',m.assigned,'Task pada daftar')}${card('Completed',m.done,'Survey selesai')}${card('Callback',m.callback,'Perlu dihubungi ulang')}${card('No Answer',m.noanswer,'Tidak berhasil dihubungi')}</div><div class="panel"><div class="toolbar"><input class="field grow" placeholder="Cari nomor, region, agent..." value="${esc(filter)}" oninput="filter=this.value;render()"><select class="field" onchange="filterStatus(this.value)"><option value="">All status</option>${['Assigned','In Progress','Completed','No Answer','Callback'].map(s=>`<option>${s}</option>`).join('')}</select></div>${table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}</div>`}
 function filterStatus(v){let all=state.tasks;let list=role==='agent'?tasksFor(agentEmail):all;let filtered=list.filter(t=>!v||t.status===v);let rows=filtered.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Open Survey</button></td></tr>`}).join('');let tb=document.querySelector('#main .tablewrap');if(tb)tb.innerHTML=table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}
-function customersPage(){let rows=state.customers.map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.name)}</td><td>${esc(c.region)}</td><td>${esc(c.product)}</td><td>${stat(c.service)}</td><td>${esc(c.priority)}</td></tr>`).join('');return heading('MASTER DATA','Customer Database','Kelola master pelanggan untuk kebutuhan assignment.',`<button class="primary" onclick="openCustomer()">＋ Add Customer</button><button class="ghost" onclick="document.getElementById('csvfile').click()">Import CSV</button><input hidden type="file" id="csvfile" accept=".csv" onchange="importCustomers(event)">`)+`<div class="notice">Gunakan data dummy saja pada prototype. Jangan mengunggah data pelanggan asli.</div><div class="panel"><div class="toolbar"><input class="field grow" placeholder="Cari customer..." oninput="filter=this.value;renderCustomerFilter()"></div>${table(['Customer ID','Phone','Customer Name','Region','Product','Service','Priority'],rows)}</div>`}
-function renderCustomerFilter(){let q=document.querySelector('.toolbar input').value.toLowerCase();let rows=state.customers.filter(c=>[c.id,c.phone,c.name,c.region].join(' ').toLowerCase().includes(q)).map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.name)}</td><td>${esc(c.region)}</td><td>${esc(c.product)}</td><td>${stat(c.service)}</td><td>${esc(c.priority)}</td></tr>`).join('');document.querySelector('.tablewrap').innerHTML=table(['Customer ID','Phone','Customer Name','Region','Product','Service','Priority'],rows)}
 
-function agentsPage(){
-  let rows=state.agents.map(a=>{
+function customersPage(){
+  let rows=state.customers.map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.name)}</td><td>${esc(c.region)}</td><td>${esc(c.product)}</td><td>${stat(c.service)}</td><td>${esc(c.priority)}</td></tr>`).join('');
+
+  return heading(
+    'MASTER DATA',
+    'Customer Database',
+    'Kelola master pelanggan dan upload data pelanggan melalui Excel.',
+    `<button class="primary" onclick="openCustomer()">＋ Add Customer</button>
+     <button class="ghost" onclick="document.getElementById('excelfile').click()">＋ Upload Excel</button>
+     <input hidden type="file" id="excelfile" accept=".xlsx,.xls" onchange="previewExcel(event)">`
+  )+
+  `<div class="notice">Format Excel: MSISDN, AREA, NAMA, NO ALTERNATIF. Data baru akan ditambahkan tanpa menghapus data pelanggan sebelumnya.</div>
+   <div class="panel">
+     <div class="toolbar">
+       <input class="field grow" placeholder="Cari customer..." oninput="filter=this.value;renderCustomerFilter()">
+     </div>
+     ${table(['Customer ID','Phone','Customer Name','Region','Product','Service','Priority'],rows)}
+   </div>`;
+}
+
     let m=metrics(tasksFor(a.email));
     let isActive=a.status==='Active';
 
