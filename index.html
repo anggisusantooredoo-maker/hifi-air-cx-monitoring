@@ -22,6 +22,73 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
 .tabs{display:flex;gap:6px;margin-bottom:15px}.tab{background:#fff;border:1px solid var(--line);color:#68776e}.tab.active{background:#eaf5ef;color:var(--green);border-color:#cce6d7}
 @media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line);gap:5px}aside .navlabel,.sidefoot{display:none}.nav{width:auto;white-space:nowrap;margin:0;padding:9px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}main{padding:20px 15px}.top{padding:0 15px}}
 @media(max-width:520px){.cards{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:13px}.metric{font-size:23px}.heading{display:block}.heading .actions{margin-top:12px}.formgrid{grid-template-columns:1fr}.formgroup.full{grid-column:auto}.topright .pill{display:none}}
+/* FIX ADD AGENT MODAL */
+.modalback {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #172b24;
+  border-radius: 16px;
+  padding: 28px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+.modal .formgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.modal .formgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.modal .formgroup.full {
+  grid-column: 1 / -1;
+}
+
+.modal input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #d5ddd9;
+  border-radius: 8px;
+}
+
+.modal .modalfoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  .modal .formgrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal .formgroup.full {
+    grid-column: auto;
+  }
+}
 </style></head>
 <body>
 
