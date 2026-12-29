@@ -192,8 +192,125 @@ function openAssign(){openModal(`<h2>Assign Daily Survey</h2><div class="sub">Bu
 function saveAssign(e){e.preventDefault();let f=new FormData(e.target),id='TASK'+String(Date.now()).slice(-6);state.tasks.push({id,customerId:f.get('customer'),agent:f.get('agent'),date:f.get('date'),status:'Assigned',attempts:0,outcome:'',survey:'',issue:'',score:'',remarks:'',callback:'',completed:''});save();closeModal();render()}
 function openCustomer(){openModal(`<h2>Add Customer</h2><form onsubmit="saveCustomer(event)"><div class="formgrid"><div class="formgroup"><label>Customer ID</label><input name="id" required placeholder="HFA0009"></div><div class="formgroup"><label>Phone Number (dummy)</label><input name="phone" required placeholder="080000000009"></div><div class="formgroup"><label>Customer Name</label><input name="name" placeholder="Customer Demo"></div><div class="formgroup"><label>Region</label><input name="region" required placeholder="Medan"></div><div class="formgroup"><label>Product</label><input name="product" value="HiFi Air"></div><div class="formgroup"><label>Service Status</label><select name="service"><option>Active</option><option>Suspended</option><option>Terminated</option></select></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Customer</button></div></form>`)}
 function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);state.customers.push({id:f.get('id'),phone:f.get('phone'),name:f.get('name'),region:f.get('region'),product:f.get('product'),service:f.get('service'),priority:'Normal'});save();closeModal();render()}
-function openAgent(){openModal(`<h2>Add Agent</h2><form onsubmit="saveAgent(event)"><div class="formgrid"><div class="formgroup"><label>Agent ID</label><input name="id" required placeholder="AG005"></div><div class="formgroup"><label>Agent Name</label><input name="name" required></div><div class="formgroup full"><label>Demo Email</label><input type="email" name="email" required placeholder="agent@company.test"></div><div class="formgroup"><label>Region</label><input name="region" required></div><div class="formgroup"><label>Daily Target</label><input type="number" name="target" value="30"></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Agent</button></div></form>`)}
-function saveAgent(e){e.preventDefault();let f=new FormData(e.target);state.agents.push({id:f.get('id'),name:f.get('name'),email:f.get('email'),region:f.get('region'),target:Number(f.get('target')),status:'Active'});save();closeModal();render()}
+
+function openAgent() {
+  openModal(`
+    <h2>Add Agent</h2>
+    <form onsubmit="saveAgent(event)">
+      <div class="formgrid">
+
+        <div class="formgroup">
+          <label>Agent Name</label>
+          <input name="name" required placeholder="Nama lengkap agent">
+        </div>
+
+        <div class="formgroup">
+          <label>Company Email</label>
+          <input type="email" name="email" required placeholder="agent@ioh.co.id">
+        </div>
+
+        <div class="formgroup full">
+          <label>Initial Password</label>
+          <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter">
+        </div>
+
+        <div class="formgroup">
+          <label>Region</label>
+          <input name="region" required placeholder="Contoh: Medan">
+        </div>
+
+        <div class="formgroup">
+          <label>Daily Target</label>
+          <input type="number" name="target" value="30" min="1" max="500" required>
+        </div>
+
+      </div>
+
+      <div class="modalfoot">
+        <button type="button" class="ghost" onclick="closeModal()">Cancel</button>
+        <button class="primary" type="submit">Create Agent Account</button>
+      </div>
+    </form>
+  `);
+}
+
+
+async function saveAgent(e) {
+  e.preventDefault();
+
+  const form = new FormData(e.target);
+  const button = e.target.querySelector('button[type="submit"]');
+
+  const name = String(form.get('name') || '').trim();
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  const password = String(form.get('password') || '');
+  const region = String(form.get('region') || '').trim();
+  const dailyTarget = Number(form.get('target'));
+
+  if (!name || !email || !password || !region ||
+      password.length < 8 ||
+      !Number.isInteger(dailyTarget) ||
+      dailyTarget < 1 || dailyTarget > 500) {
+    alert('Periksa kembali data Agent. Password minimal 8 karakter dan target 1–500.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Creating Account...';
+
+  try {
+    const { data, error } =
+      await window.hifiSupabase.functions.invoke('create-agent', {
+        body: {
+          name,
+          email,
+          password,
+          region,
+          daily_target: dailyTarget
+        }
+      });
+
+    if (error) {
+      throw new Error(error.message || 'Function request failed');
+    }
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || 'Agent creation failed');
+    }
+
+    alert('Agent berhasil dibuat!\nEmail: ' + email);
+
+    closeModal();
+
+    const { data: agents, error: loadError } =
+      await window.hifiSupabase
+        .from('agents')
+        .select('*');
+
+    if (!loadError && agents) {
+      state.agents = agents.map(a => ({
+        id: a.id,
+        name: a.name,
+        email: a.email,
+        region: a.region,
+        target: a.daily_target,
+        status: a.status
+      }));
+
+      save();
+    }
+
+    render();
+
+  } catch (err) {
+    alert('Gagal membuat Agent: ' + err.message);
+    console.error('CREATE AGENT ERROR:', err);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Create Agent Account';
+  }
+}
+
 function importCustomers(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let lines=reader.result.trim().split(/\r?\n/).slice(1);lines.forEach(line=>{let [id,phone,name,region,product,service,priority]=line.split(',').map(x=>x.trim());if(id&&phone&&!state.customers.some(c=>c.id===id))state.customers.push({id,phone,name,region,product:product||'HiFi Air',service:service||'Active',priority:priority||'Normal'})});save();render()};reader.readAsText(file)}
 function exportCSV(){let rows=[['AssignmentID','CustomerID','PhoneNumber','Region','AgentEmail','AssignmentDate','Status','Attempts','ContactOutcome','SurveyResult','IssueCategory','SatisfactionScore','Remarks','CallbackDate'],...state.tasks.map(t=>{let c=customer(t.customerId);return [t.id,t.customerId,c.phone,c.region,t.agent,t.date,t.status,t.attempts,t.outcome,t.survey,t.issue,t.score,t.remarks,t.callback]})];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hifi-cx-assignments-demo.csv';a.click();URL.revokeObjectURL(a.href)}
 
