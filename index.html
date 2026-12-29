@@ -515,7 +515,21 @@ initAuth();
 </script>
 
 <div id="modalback" class="modalback" style="display:none">
-  <div id="modal" class="modal"></div>
+  <div id="modal" style="
+    background:#ffffff;
+    color:#172b24;
+    width:min(620px,90vw);
+    max-height:85vh;
+    overflow:auto;
+    padding:28px;
+    border-radius:16px;
+    box-sizing:border-box;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:100000;
+  "></div>
 </div>
 
 </body>
