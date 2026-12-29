@@ -24,20 +24,27 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
 @media(max-width:520px){.cards{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:13px}.metric{font-size:23px}.heading{display:block}.heading .actions{margin-top:12px}.formgrid{grid-template-columns:1fr}.formgroup.full{grid-column:auto}.topright .pill{display:none}}
 /* FIX ADD AGENT MODAL */
 .modalback {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0, 0, 0, 0.55);
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.65);
   display: none;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  box-sizing: border-box;
 }
 
-.modal {
-  display: block;
-  width: 100%;
-  max-width: 620px;
+#modalback > #modal {
+  display: block !important;
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(620px, calc(100vw - 40px)) !important;
+  min-height: 300px;
   max-height: 90vh;
   overflow-y: auto;
   background: #ffffff;
@@ -48,23 +55,23 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
   box-shadow: 0 20px 60px rgba(0,0,0,.25);
 }
 
-.modal .formgrid {
+#modal .formgrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 
-.modal .formgroup {
+#modal .formgroup {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.modal .formgroup.full {
+#modal .formgroup.full {
   grid-column: 1 / -1;
 }
 
-.modal input {
+#modal input {
   width: 100%;
   min-height: 42px;
   padding: 10px;
@@ -73,7 +80,7 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
   border-radius: 8px;
 }
 
-.modal .modalfoot {
+#modal .modalfoot {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -81,12 +88,8 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
 }
 
 @media (max-width: 600px) {
-  .modal .formgrid {
+  #modal .formgrid {
     grid-template-columns: 1fr;
-  }
-
-  .modal .formgroup.full {
-    grid-column: auto;
   }
 }
 </style></head>
