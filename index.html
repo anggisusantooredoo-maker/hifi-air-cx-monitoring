@@ -237,7 +237,16 @@ function tasksPage(){let list=role==='agent'?tasksFor(agentEmail):state.tasks;le
 function filterStatus(v){let all=state.tasks;let list=role==='agent'?tasksFor(agentEmail):all;let filtered=list.filter(t=>!v||t.status===v);let rows=filtered.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Open Survey</button></td></tr>`}).join('');let tb=document.querySelector('#main .tablewrap');if(tb)tb.innerHTML=table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}
 
 function customersPage(){
-  let rows=state.customers.map(c=>`<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.name)}</td><td>${esc(c.region)}</td><td>${esc(c.product)}</td><td>${stat(c.service)}</td><td>${esc(c.priority)}</td></tr>`).join('');
+  let rows=state.customers.map(c=>`<tr>
+<td><b>${esc(c.id)}</b></td>
+<td>${esc(c.phone)}</td>
+<td>${esc(c.alternate_phone || '-')}</td>
+<td>${esc(c.name)}</td>
+<td>${esc(c.region)}</td>
+<td>${esc(c.product)}</td>
+<td>${stat(c.service)}</td>
+<td>${esc(c.priority)}</td>
+</tr>`).join('');
 
   return heading(
     'MASTER DATA',
@@ -252,7 +261,7 @@ function customersPage(){
      <div class="toolbar">
        <input class="field grow" placeholder="Cari customer..." oninput="filter=this.value;renderCustomerFilter()">
      </div>
-     ${table(['Customer ID','Phone','Customer Name','Region','Product','Service','Priority'],rows)}
+     ${table(['Customer ID','Phone','No Alternatif','Customer Name','Region','Product','Service','Priority'],rows)}
    </div>`;
   }
   
