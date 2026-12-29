@@ -608,7 +608,165 @@ async function loadAgentsFromDatabase() {
   render();
 }
 
-function importCustomers(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let lines=reader.result.trim().split(/\r?\n/).slice(1);lines.forEach(line=>{let [id,phone,name,region,product,service,priority]=line.split(',').map(x=>x.trim());if(id&&phone&&!state.customers.some(c=>c.id===id))state.customers.push({id,phone,name,region,product:product||'HiFi Air',service:service||'Active',priority:priority||'Normal'})});save();render()};reader.readAsText(file)}
+
+let pendingExcelRows = [];
+let pendingExcelFileName = "";
+
+function previewExcel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!window.XLSX) {
+    alert("Library Excel belum berhasil dimuat. Silakan refresh halaman.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    try {
+      const workbook = XLSX.read(event.target.result, {
+        type: "array",
+        cellText: true
+      });
+
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(sheet, {
+        defval: "",
+        raw: false
+      });
+
+      if (!data.length) {
+        alert("File Excel tidak memiliki data.");
+        return;
+      }
+
+      const headers = Object.keys(data[0]).map(h => h.trim().toUpperCase());
+      const required = ["MSISDN", "AREA", "NAMA", "NO ALTERNATIF"];
+      const missing = required.filter(h => !headers.includes(h));
+
+      if (missing.length) {
+        alert("Kolom Excel belum sesuai. Kolom yang kurang: " + missing.join(", "));
+        return;
+      }
+
+      pendingExcelRows = data.map(row => {
+        const normalized = {};
+        Object.keys(row).forEach(key => {
+          normalized[key.trim().toUpperCase()] = row[key];
+        });
+
+        return {
+          MSISDN: String(normalized["MSISDN"] || "").trim(),
+          AREA: String(normalized["AREA"] || "").trim(),
+          NAMA: String(normalized["NAMA"] || "").trim(),
+          "NO ALTERNATIF": String(normalized["NO ALTERNATIF"] || "").trim()
+        };
+      });
+
+      pendingExcelFileName = file.name;
+
+      const preview = pendingExcelRows.slice(0, 10).map(row =>
+        `<tr>
+          <td>${esc(row.MSISDN)}</td>
+          <td>${esc(row.AREA)}</td>
+          <td>${esc(row.NAMA)}</td>
+          <td>${esc(row["NO ALTERNATIF"])}</td>
+        </tr>`
+      ).join("");
+
+      openModal(`
+        <h2>Preview Import Excel</h2>
+        <p>File: ${esc(file.name)}</p>
+        <p>Total baris: <b>${pendingExcelRows.length}</b></p>
+        <p>Berikut maksimal 10 baris pertama:</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>MSISDN</th>
+                <th>AREA</th>
+                <th>NAMA</th>
+                <th>NO ALTERNATIF</th>
+              </tr>
+            </thead>
+            <tbody>${preview}</tbody>
+          </table>
+        </div>
+        <p class="muted">Data lama tidak akan dihapus. MSISDN duplikat akan dilewati.</p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+          <button class="ghost" onclick="closeModal()">Batal</button>
+          <button class="primary" onclick="confirmExcelImport()">Import ke Database</button>
+        </div>
+      `);
+
+    } catch (error) {
+      alert("Gagal membaca Excel: " + error.message);
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+  e.target.value = "";
+}
+
+async function confirmExcelImport() {
+  if (!pendingExcelRows.length) {
+    alert("Tidak ada data untuk diimport.");
+    return;
+  }
+
+  if (!window.hifiSupabase) {
+    alert("Koneksi Supabase belum tersedia.");
+    return;
+  }
+
+  try {
+    const button = document.querySelector("#modal button.primary");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Mengirim data...";
+    }
+
+    const { data, error } = await window.hifiSupabase.functions.invoke(
+      "import-customers",
+      {
+        body: {
+          file_name: pendingExcelFileName,
+          rows: pendingExcelRows
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Import gagal.");
+    }
+
+    closeModal();
+
+    alert(
+      "Import berhasil!\n\n" +
+      "Total baris: " + data.total_rows +
+      "\nPelanggan baru: " + data.imported_rows +
+      "\nDuplikat: " + data.duplicate_rows +
+      "\nGagal: " + data.failed_rows +
+      "\nBerhasil di-assign: " + data.assigned_rows +
+      "\nBelum memiliki Agent: " + data.unassigned_rows
+    );
+
+    pendingExcelRows = [];
+    pendingExcelFileName = "";
+
+  } catch (error) {
+    alert("Import gagal: " + (error.message || error));
+    const button = document.querySelector("#modal button.primary");
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Import ke Database";
+    }
+  }
+}
+
 function exportCSV(){let rows=[['AssignmentID','CustomerID','PhoneNumber','Region','AgentEmail','AssignmentDate','Status','Attempts','ContactOutcome','SurveyResult','IssueCategory','SatisfactionScore','Remarks','CallbackDate'],...state.tasks.map(t=>{let c=customer(t.customerId);return [t.id,t.customerId,c.phone,c.region,t.agent,t.date,t.status,t.attempts,t.outcome,t.survey,t.issue,t.score,t.remarks,t.callback]})];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hifi-cx-assignments-demo.csv';a.click();URL.revokeObjectURL(a.href)}
 
 async function initAuth() {
