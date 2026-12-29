@@ -285,7 +285,21 @@ async function loadUserProfile(user) {
   render();
 }
 
-async function logoutUser() {
+window.logoutUser = async function() {
+  try {
+    const { error } = await window.hifiSupabase.auth.signOut();
+
+    if (error) {
+      alert('Logout failed: ' + error.message);
+      return;
+    }
+
+    location.reload();
+
+  } catch (err) {
+    alert('Logout error: ' + err.message);
+  }
+};
   const { error } = await window.hifiSupabase.auth.signOut();
 
   if (error) {
