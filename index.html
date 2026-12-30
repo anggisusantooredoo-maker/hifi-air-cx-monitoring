@@ -335,17 +335,116 @@ function openModal(content) {
 function closeModal() {
   document.getElementById('modalback').style.display = 'none';
 }
-function openSurvey(id){let t=state.tasks.find(x=>x.id===id),c=customer(t.customerId);openModal(`<h2>Customer Survey</h2><div class="sub">${esc(c.phone)} · ${esc(c.region)} · ${esc(t.id)}</div><form onsubmit="saveSurvey(event,'${id}')"><div class="formgrid">
-<div class="formgroup"><label>Customer Phone</label><input value="${esc(c.phone)}" disabled></div>
-<div class="formgroup"><label>Assigned Agent</label><input value="${esc(agent(t.agent).name)}" disabled></div>
-<div class="formgroup"><label>Contact Outcome</label><select name="outcome"><option ${t.outcome==='Reached'?'selected':''}>Reached</option><option ${t.outcome==='Not Reached'?'selected':''}>Not Reached</option><option ${t.outcome==='Wrong Number'?'selected':''}>Wrong Number</option></select></div>
-<div class="formgroup"><label>Survey Result</label><select name="survey"><option value="">Select result</option>${['Satisfied','Neutral','Dissatisfied','Callback'].map(x=>`<option ${t.survey===x?'selected':''}>${x}</option>`).join('')}</select></div>
-<div class="formgroup"><label>Issue Category</label><select name="issue">${['None','Network','Device','Billing','Installation','Application','Other'].map(x=>`<option ${t.issue===x?'selected':''}>${x}</option>`).join('')}</select></div>
-<div class="formgroup"><label>Satisfaction Score (1–5)</label><select name="score"><option value="">Not rated</option>${[1,2,3,4,5].map(x=>`<option ${t.score==x?'selected':''}>${x}</option>`).join('')}</select></div>
-<div class="formgroup"><label>Callback Date</label><input type="date" name="callback" value="${esc(t.callback)}"></div>
-<div class="formgroup"><label>Call Attempts</label><input type="number" name="attempts" min="0" value="${t.attempts}"></div>
-<div class="formgroup full"><label>Customer Feedback / Remarks</label><textarea name="remarks">${esc(t.remarks)}</textarea></div>
-</div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Survey</button></div></form>`)}
+
+async function saveSurvey(e, id) {
+  e.preventDefault();
+
+  const f = new FormData(e.target);
+  const t = state.tasks.find(x => x.id === id);
+
+  if (!t) {
+    alert('Assignment tidak ditemukan.');
+    return;
+  }
+
+  const outcome = f.get('outcome');
+  const survey = f.get('survey');
+  const issue = f.get('issue');
+  const score = f.get('score');
+  const callback = f.get('callback');
+  const attempts = Number(f.get('attempts') || 0);
+  const remarks = f.get('remarks');
+
+  const status =
+    survey === 'Callback' ? 'Callback' :
+    outcome === 'Not Reached' ? 'No Answer' :
+    survey ? 'Completed' : 'In Progress';
+
+  const button = e.target.querySelector('button.primary');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const db = window.hifiSupabase;
+
+    // Simpan hasil survey
+    const { data: existingSurvey, error: findError } = await db
+      .from('surveys')
+      .select('id')
+      .eq('assignment_id', id)
+      .maybeSingle();
+
+    if (findError) throw findError;
+
+    const surveyData = {
+      assignment_id: id,
+      contact_outcome: outcome,
+      survey_result: survey || null,
+      issue_category: issue || null,
+      satisfaction_score: score ? Number(score) : null,
+      remarks: remarks || null,
+      completed_at: status === 'Completed' ? new Date().toISOString() : null
+    };
+
+    const surveyQuery = existingSurvey
+      ? db.from('surveys').update(surveyData).eq('id', existingSurvey.id)
+      : db.from('surveys').insert(surveyData);
+
+    const { error: surveyError } = await surveyQuery;
+    if (surveyError) throw surveyError;
+
+    // Update assignment
+    const { error: assignmentError } = await db
+      .from('assignments')
+      .update({
+        status: status,
+        attempts: attempts
+      })
+      .eq('id', id);
+
+    if (assignmentError) throw assignmentError;
+
+    // Simpan callback jika ada tanggal
+    if (callback) {
+      const { data: existingFollowup, error: followupFindError } = await db
+        .from('followups')
+        .select('id')
+        .eq('assignment_id', id)
+        .maybeSingle();
+
+      if (followupFindError) throw followupFindError;
+
+      const followupData = {
+        assignment_id: id,
+        callback_date: callback,
+        status: 'Pending',
+        notes: remarks || null
+      };
+
+      const followupQuery = existingFollowup
+        ? db.from('followups').update(followupData).eq('id', existingFollowup.id)
+        : db.from('followups').insert(followupData);
+
+      const { error: followupError } = await followupQuery;
+      if (followupError) throw followupError;
+    }
+
+    await window.loadAssignmentsFromDatabase();
+
+    closeModal();
+    render();
+
+    alert('Survey berhasil disimpan ke database.');
+
+  } catch (error) {
+    console.error('SAVE SURVEY ERROR:', error);
+    alert('Gagal menyimpan survey: ' + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save Survey';
+  }
+}
 function saveSurvey(e,id){e.preventDefault();let f=new FormData(e.target),t=state.tasks.find(x=>x.id===id);t.outcome=f.get('outcome');t.survey=f.get('survey');t.issue=f.get('issue');t.score=f.get('score');t.callback=f.get('callback');t.attempts=Number(f.get('attempts')||0);t.remarks=f.get('remarks');t.status=t.survey==='Callback'?'Callback':t.outcome==='Not Reached'?'No Answer':t.survey?'Completed':'In Progress';t.completed=t.status==='Completed'?new Date().toLocaleString('sv-SE') : '';save();closeModal();render()}
 function openAssign(){openModal(`<h2>Assign Daily Survey</h2><div class="sub">Buat tugas baru untuk agent.</div><form onsubmit="saveAssign(event)"><div class="formgrid"><div class="formgroup"><label>Customer</label><select name="customer" required>${state.customers.map(c=>`<option value="${c.id}">${esc(c.phone)} · ${esc(c.region)}</option>`).join('')}</select></div><div class="formgroup"><label>Agent</label><select name="agent" required>${state.agents.map(a=>`<option value="${a.email}">${esc(a.name)}</option>`).join('')}</select></div><div class="formgroup"><label>Assignment Date</label><input type="date" name="date" value="${dateToday()}" required></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Create Assignment</button></div></form>`)}
 
