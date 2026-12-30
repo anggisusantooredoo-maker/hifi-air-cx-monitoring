@@ -938,19 +938,22 @@ async function saveAgent(e) {
   }
 }
 
+
 function openEditAgent(agentId) {
   const a = state.agents.find(x => x.id === agentId);
-  if (!a) return alert('Agent tidak ditemukan.');
+  if (!a) return alert('User tidak ditemukan.');
+
+  const currentRole = a.role || 'agent';
 
   openModal(`
-    <h2>Edit Agent</h2>
+    <h2>Edit User</h2>
     <form onsubmit="saveEditedAgent(event)">
       <input type="hidden" name="agent_id" value="${esc(a.id)}">
       <input type="hidden" name="status" value="${esc(a.status)}">
 
       <div class="formgrid">
         <div class="formgroup">
-          <label>Agent Name</label>
+          <label>Full Name</label>
           <input name="name" value="${esc(a.name)}" required>
         </div>
 
@@ -965,10 +968,19 @@ function openEditAgent(agentId) {
         </div>
 
         <div class="formgroup">
+          <label>User Role</label>
+          <select name="role" required>
+            <option value="agent" ${currentRole === 'agent' ? 'selected' : ''}>Agent</option>
+            <option value="management" ${currentRole === 'management' ? 'selected' : ''}>Management</option>
+            <option value="supervisor" ${currentRole === 'supervisor' ? 'selected' : ''}>Admin</option>
+          </select>
+        </div>
+
+        <div class="formgroup">
           <label>Daily Target</label>
           <input type="number" name="target"
-            value="${Number(a.target || 30)}"
-            min="1" max="500" required>
+            value="${Number(a.target || 0)}"
+            min="0" max="500" required>
         </div>
       </div>
 
@@ -981,25 +993,40 @@ function openEditAgent(agentId) {
 }
 
 
+
 async function saveEditedAgent(e) {
   e.preventDefault();
 
   const form = new FormData(e.target);
   const button = e.target.querySelector('button[type="submit"]');
 
+  const role = String(form.get('role') || 'agent');
+  const dailyTarget = Number(form.get('target'));
+
   const payload = {
-    agent_id: String(form.get('agent_id')),
-    name: String(form.get('name')).trim(),
-    email: String(form.get('email')).trim().toLowerCase(),
-    region: String(form.get('region')).trim(),
-    daily_target: Number(form.get('target')),
-    status: String(form.get('status'))
+    agent_id: String(form.get('agent_id') || ''),
+    name: String(form.get('name') || '').trim(),
+    email: String(form.get('email') || '').trim().toLowerCase(),
+    region: String(form.get('region') || '').trim(),
+    role,
+    daily_target: role === 'agent' ? dailyTarget : 0,
+    status: String(form.get('status') || '')
   };
 
-  if (!payload.name || !payload.email || !payload.region ||
-      !Number.isInteger(payload.daily_target) ||
-      payload.daily_target < 1 || payload.daily_target > 500) {
-    return alert('Periksa kembali data Agent.');
+  if (
+    !payload.agent_id ||
+    !payload.name ||
+    !payload.email ||
+    !payload.region ||
+    !payload.email.includes('@') ||
+    !['agent', 'management', 'supervisor'].includes(role) ||
+    !['Active', 'Inactive'].includes(payload.status) ||
+    !Number.isInteger(dailyTarget) ||
+    dailyTarget < 0 ||
+    dailyTarget > 500 ||
+    (role === 'agent' && dailyTarget < 1)
+  ) {
+    return alert('Periksa kembali data User.');
   }
 
   button.disabled = true;
@@ -1012,16 +1039,19 @@ async function saveEditedAgent(e) {
       });
 
     if (error) throw new Error(error.message);
-    if (!data?.success) throw new Error(data?.error || 'Update gagal');
+    if (!data?.success) {
+      throw new Error(data?.error || 'Update gagal');
+    }
 
-    alert('Data Agent berhasil diperbarui.');
+    alert('Data User berhasil diperbarui.');
 
     closeModal();
     await loadAgentsFromDatabase();
+    render();
 
   } catch (err) {
-    alert('Gagal memperbarui Agent: ' + err.message);
-    console.error('EDIT AGENT ERROR:', err);
+    alert('Gagal memperbarui User: ' + err.message);
+    console.error('EDIT USER ERROR:', err);
   } finally {
     button.disabled = false;
     button.textContent = 'Save Changes';
