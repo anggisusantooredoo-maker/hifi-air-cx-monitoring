@@ -718,10 +718,24 @@ async function saveSurvey(e, id) {
     button.textContent = 'Save Survey';
   }
 }
-function openAssign(){openModal(`<h2>Assign Daily Survey</h2><div class="sub">Buat tugas baru untuk agent.</div><form onsubmit="saveAssign(event)"><div class="formgrid"><div class="formgroup"><label>Customer</label><select name="customer" required>${state.customers.map(c=>`<option value="${c.id}">${esc(c.phone)} · ${esc(c.region)}</option>`).join('')}</select></div><div class="formgroup"><label>Agent</label><select name="agent" required>${state.agents.map(a=>`<option value="${a.email}">${esc(a.name)}</option>`).join('')}</select></div><div class="formgroup"><label>Assignment Date</label><input type="date" name="date" value="${dateToday()}" required></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Create Assignment</button></div></form>`)}
+function openAssign(){
+  if (role !== 'admin') {
+    alert('Akses ditolak. Hanya Admin yang dapat membuat assignment.');
+    return;
+  }
 
-async function saveAssign(e) {
+  openModal(`<h2>Assign Daily Survey</h2><div class="sub">Buat tugas baru untuk agent.</div><form onsubmit="saveAssign(event)"><div class="formgrid"><div class="formgroup"><label>Customer</label><select name="customer" required>${state.customers.map(c=>`<option value="${c.id}">${esc(c.phone)} · ${esc(c.region)}</option>`).join('')}</select></div><div class="formgroup"><label>Agent</label><select name="agent" required>${state.agents.map(a=>`<option value="${a.email}">${esc(a.name)}</option>`).join('')}</select></div><div class="formgroup"><label>Assignment Date</label><input type="date" name="date" value="${dateToday()}" required></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Create Assignment</button></div></form>`);
+}
+  
+  async function saveAssign(e) {
   e.preventDefault();
+
+  // Pengamanan: hanya Admin yang boleh membuat assignment
+  if (role !== 'admin') {
+    alert('Akses ditolak. Hanya Admin yang dapat membuat assignment.');
+    closeModal();
+    return;
+  }
 
   const form = new FormData(e.target);
   const customerId = form.get('customer');
@@ -780,7 +794,6 @@ async function saveAssign(e) {
     button.textContent = 'Create Assignment';
   }
 }
-
 function openCustomer(){openModal(`<h2>Add Customer</h2><form onsubmit="saveCustomer(event)"><div class="formgrid"><div class="formgroup"><label>Customer ID</label><input name="id" required placeholder="HFA0009"></div><div class="formgroup"><label>Phone Number (dummy)</label><input name="phone" required placeholder="080000000009"></div><div class="formgroup"><label>Customer Name</label><input name="name" placeholder="Customer Demo"></div><div class="formgroup"><label>Region</label><input name="region" required placeholder="Medan"></div><div class="formgroup"><label>Product</label><input name="product" value="HiFi Air"></div><div class="formgroup"><label>Service Status</label><select name="service"><option>Active</option><option>Suspended</option><option>Terminated</option></select></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Customer</button></div></form>`)}
 function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);state.customers.push({id:f.get('id'),phone:f.get('phone'),name:f.get('name'),region:f.get('region'),product:f.get('product'),service:f.get('service'),priority:'Normal'});save();closeModal();render()}
 
