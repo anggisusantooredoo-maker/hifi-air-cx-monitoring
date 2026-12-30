@@ -1181,9 +1181,9 @@ async function loadUserProfile(user) {
     loginScreen.style.display = 'none';
     loginError.textContent = '';
 
-    await loadCustomersFromDatabase();
-    await window.loadAssignmentsFromDatabase();
-
+    await window.loadCustomersFromDatabase();
+await window.loadAssignmentsFromDatabase();
+    
     render();
 
   } catch (err) {
