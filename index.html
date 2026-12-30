@@ -1133,6 +1133,101 @@ window.loadCustomersFromDatabase = async function() {
   }
 }
 
+window.loadAssignmentsFromDatabase = async function() {
+  try {
+    const db = window.hifiSupabase;
+
+    // 1. Load agents dari Supabase
+    const { data: agents, error: agentError } = await db
+      .from('agents')
+      .select('id,name,email,region,daily_target,status');
+
+    if (agentError) throw agentError;
+
+    state.agents = (agents || []).map(a => ({
+      id: a.id,
+      name: a.name || '',
+      email: a.email || '',
+      region: a.region || '',
+      target: a.daily_target || 0,
+      status: a.status || ''
+    }));
+
+    // 2. Load assignments dari Supabase
+    const { data: assignments, error: assignmentError } = await db
+      .from('assignments')
+      .select('id,customer_id,agent_id,assignment_date,status,attempts')
+      .order('assignment_date', { ascending: false });
+
+    if (assignmentError) throw assignmentError;
+
+    // 3. Load surveys
+    const ids = (assignments || []).map(t => t.id);
+
+    let surveys = [];
+    let followups = [];
+
+    if (ids.length) {
+      const { data, error } = await db
+        .from('surveys')
+        .select('assignment_id,contact_outcome,survey_result,issue_category,satisfaction_score,remarks')
+        .in('assignment_id', ids);
+
+      if (error) throw error;
+      surveys = data || [];
+
+      // 4. Load followups
+      const { data: followupData, error: followupError } = await db
+        .from('followups')
+        .select('assignment_id,callback_date,status,notes')
+        .in('assignment_id', ids);
+
+      if (followupError) throw followupError;
+      followups = followupData || [];
+    }
+
+    const surveyMap = {};
+    surveys.forEach(s => surveyMap[s.assignment_id] = s);
+
+    const followupMap = {};
+    followups.forEach(f => followupMap[f.assignment_id] = f);
+
+    // 5. Replace prototype tasks dengan data database
+    state.tasks = (assignments || []).map(t => {
+      const c = state.customers.find(x => x.dbId === t.customer_id);
+      const a = state.agents.find(x => x.id === t.agent_id);
+      const s = surveyMap[t.id] || {};
+      const f = followupMap[t.id] || {};
+
+      return {
+        id: t.id,
+        customerId: c ? c.id : '',
+        agent: a ? a.email : '',
+        date: t.assignment_date || '',
+        status: t.status || 'Assigned',
+        attempts: t.attempts || 0,
+        outcome: s.contact_outcome || '',
+        survey: s.survey_result || '',
+        issue: s.issue_category || '',
+        score: s.satisfaction_score || '',
+        remarks: s.remarks || f.notes || '',
+        callback: f.callback_date || ''
+      };
+    });
+
+    console.log('AGENTS LOADED:', state.agents.length);
+    console.log('CUSTOMERS LOADED:', state.customers.length);
+    console.log('ASSIGNMENTS LOADED:', state.tasks.length);
+
+    return true;
+
+  } catch (error) {
+    console.error('ASSIGNMENTS DATABASE ERROR:', error);
+    alert('Gagal memuat Daily Assignments: ' + error.message);
+    return false;
+  }
+};
+
 
 async function loadUserProfile(user) {
   const loginScreen = document.getElementById('loginScreen');
