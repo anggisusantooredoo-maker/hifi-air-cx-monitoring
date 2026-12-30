@@ -1101,7 +1101,7 @@ async function initAuth() {
 }
 
 
-window.loadCustomersFromDatabase() {
+window.loadCustomersFromDatabase = async function() {
   try {
     const { data, error } = await window.hifiSupabase
       .from('customers')
