@@ -375,7 +375,7 @@ async function saveAssign(e) {
     return;
   }
 
-  const button = e.target.querySelector('button[type="submit"]');
+  const button = e.target.querySelector('button.primary');
   button.disabled = true;
   button.textContent = 'Saving...';
 
