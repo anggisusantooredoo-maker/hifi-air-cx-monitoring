@@ -248,7 +248,63 @@ function metrics(tasks){return {assigned:tasks.length,done:tasks.filter(t=>t.sta
 function card(label,value,note){return `<div class="card"><div class="metriclabel">${label}</div><div class="metric">${value}</div><div class="delta">${note||' '}</div></div>`}
 function heading(kicker,title,sub,actions=''){return `<div class="heading"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="actions">${actions}</div></div>`}
 function table(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}" class="empty">Belum ada data.</td></tr>`}</tbody></table></div>`}
-function go(p){page=p;document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===p));render()}
+function updateNavigation(){
+  const visible = {
+    admin: ['overview','tasks','customers','agents','followups','performance'],
+    agent: ['overview','tasks','followups','performance'],
+    management: ['overview','performance']
+  };
+
+  const allowed = visible[role] || [];
+
+  document.querySelectorAll('.nav').forEach(btn => {
+    btn.style.display = allowed.includes(btn.dataset.page) ? '' : 'none';
+  });
+
+  const workspace = document.getElementById('workspaceLabel');
+  const reporting = document.getElementById('reportingLabel');
+
+  if (workspace) {
+    workspace.style.display = allowed.some(p =>
+      ['overview','tasks','customers','agents','followups'].includes(p)
+    ) ? '' : 'none';
+  }
+
+  if (reporting) {
+    reporting.style.display = allowed.includes('performance') ? '' : 'none';
+  }
+}
+
+function go(p){
+  page = p;
+  render();
+}
+
+function render(){
+  updateNavigation();
+
+  let el = document.getElementById('main');
+
+  if (role === 'agent' && ['customers','agents'].includes(page)) {
+    page = 'overview';
+  }
+
+  if (role === 'management' &&
+      ['customers','agents','tasks','followups'].includes(page)) {
+    page = 'overview';
+  }
+
+  document.querySelectorAll('.nav').forEach(n =>
+    n.classList.toggle('active', n.dataset.page === page)
+  );
+
+  if (page === 'overview') el.innerHTML = overview();
+  if (page === 'tasks') el.innerHTML = tasksPage();
+  if (page === 'customers') el.innerHTML = customersPage();
+  if (page === 'agents') el.innerHTML = agentsPage();
+  if (page === 'followups') el.innerHTML = followupsPage();
+  if (page === 'performance') el.innerHTML = performancePage();
+}
 function switchRole(r){role=r;document.getElementById('avatar').textContent=r==='agent'?'DA':r==='management'?'MG':'AD';if(r==='agent')page='tasks';else if(r==='management')page='performance';render()}
 function render(){let el=document.getElementById('main');if(role==='agent'&&['customers','agents'].includes(page))page='tasks';if(role==='management'&&['customers','agents','tasks','followups'].includes(page))page='performance';
  if(page==='overview')el.innerHTML=overview();if(page==='tasks')el.innerHTML=tasksPage();if(page==='customers')el.innerHTML=customersPage();if(page==='agents')el.innerHTML=agentsPage();if(page==='followups')el.innerHTML=followupsPage();if(page==='performance')el.innerHTML=performancePage()}
