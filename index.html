@@ -305,7 +305,79 @@ function agentsPage(){
 }
 
 function followupsPage(){let rows=state.tasks.filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','edit')">Update Survey</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
-function performancePage(){let rows=state.agents.map(a=>{let m=metrics(tasksFor(a.email)),pct=m.assigned?Math.round(m.done/m.assigned*100):0,contact=tasksFor(a.email).filter(t=>t.outcome==='Reached').length,cr=m.attempted?Math.round(contact/m.attempted*100):0;return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${a.target}</td><td>${m.assigned}</td><td>${m.attempted}</td><td>${m.done}</td><td>${cr}%</td><td><b>${pct}%</b></td><td><div class="progress" style="width:85px"><span style="width:${pct}%"></span></div></td></tr>`}).join('');let m=metrics(state.tasks);return heading('MANAGEMENT REPORT','Agent Performance','Ringkasan productivity dan kualitas aktivitas survey.')+`<div class="notice">Angka pada halaman ini merupakan simulasi. Power BI belum terhubung pada prototype.</div><div class="cards">${card('Total Agent',state.agents.length,'Agent demo aktif')}${card('Total Attempts',m.attempted,'Pernah dicoba dihubungi')}${card('Completed Survey',m.done,'Survey tersimpan')}${card('Overall Completion',m.assigned?Math.round(m.done/m.assigned*100)+'%':'0%','Completed / Assigned')}</div><div class="panel"><div class="panelhead"><h3>Productivity by Agent</h3><button class="ghost smallbtn" onclick="exportCSV()">Export CSV</button></div>${table(['Agent / Region','Daily Target','Assigned','Attempted','Completed','Contact Rate','Achievement','Progress'],rows)}</div><div class="grid2" style="margin-top:15px"><div class="panel"><h3 style="font-size:14px">Performance Notes</h3><p class="muted">Completion rate = completed survey ÷ assigned task.</p><p class="muted">Contact rate = reached ÷ attempted.</p></div><div class="panel"><h3 style="font-size:14px">Data Governance</h3><p class="muted">Untuk live version, setiap agent hanya boleh mengakses assignment miliknya. Admin dan supervisor memiliki akses sesuai peran.</p></div></div>`}
+function performancePage(){
+  // Hanya agent operasional, bukan supervisor atau management
+  const operationalAgents = state.agents.filter(
+    a => (a.role || '').toLowerCase() === 'agent'
+  );
+
+  // Task hanya milik agent operasional
+  const operationalEmails = operationalAgents.map(a => a.email);
+  const operationalTasks = state.tasks.filter(
+    t => operationalEmails.includes(t.agent)
+  );
+
+  let rows = operationalAgents.map(a => {
+    const agentTasks = tasksFor(a.email);
+    const m = metrics(agentTasks);
+    const pct = m.assigned
+      ? Math.round(m.done / m.assigned * 100)
+      : 0;
+    const contact = agentTasks.filter(
+      t => t.outcome === 'Reached'
+    ).length;
+    const cr = m.attempted
+      ? Math.round(contact / m.attempted * 100)
+      : 0;
+
+    return `<tr>
+      <td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td>
+      <td>${a.target}</td>
+      <td>${m.assigned}</td>
+      <td>${m.attempted}</td>
+      <td>${m.done}</td>
+      <td>${cr}%</td>
+      <td><b>${pct}%</b></td>
+      <td><div class="progress" style="width:85px"><span style="width:${pct}%"></span></div></td>
+    </tr>`;
+  }).join('');
+
+  const m = metrics(operationalTasks);
+
+  return heading(
+    'MANAGEMENT REPORT',
+    'Agent Performance',
+    'Ringkasan productivity dan kualitas aktivitas survey.'
+  ) + `
+  <div class="notice">
+    Performance hanya menampilkan agent operasional.
+  </div>
+  <div class="cards">
+    ${card('Total Agent', operationalAgents.length, 'Agent operasional aktif')}
+    ${card('Total Attempts', m.attempted, 'Pernah dicoba dihubungi')}
+    ${card('Completed Survey', m.done, 'Survey tersimpan')}
+    ${card('Overall Completion', m.assigned ? Math.round(m.done/m.assigned*100)+'%' : '0%', 'Completed / Assigned')}
+  </div>
+  <div class="panel">
+    <div class="panelhead">
+      <h3>Productivity by Agent</h3>
+      <button class="ghost smallbtn" onclick="exportCSV()">Export CSV</button>
+    </div>
+    ${table(['Agent / Region','Daily Target','Assigned','Attempted','Completed','Contact Rate','Achievement','Progress'],rows)}
+  </div>
+  <div class="grid2" style="margin-top:15px">
+    <div class="panel">
+      <h3 style="font-size:14px">Performance Notes</h3>
+      <p class="muted">Completion rate = completed survey ÷ assigned task.</p>
+      <p class="muted">Contact rate = reached ÷ attempted.</p>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:14px">Data Governance</h3>
+      <p class="muted">Admin dan supervisor tetap memiliki akses sesuai peran, tetapi tidak dihitung sebagai agent operasional.</p>
+    </div>
+  </div>`;
+}
+
 function openModal(content) {
   const backdrop = document.getElementById('modalback');
 
