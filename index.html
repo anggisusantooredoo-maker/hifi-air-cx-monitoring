@@ -799,18 +799,18 @@ function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);state.c
 
 function openAgent() {
   openModal(`
-    <h2>Add Agent</h2>
+    <h2>Add New User</h2>
     <form onsubmit="saveAgent(event)">
       <div class="formgrid">
 
         <div class="formgroup">
-          <label>Agent Name</label>
-          <input name="name" required placeholder="Nama lengkap agent">
+          <label>Full Name</label>
+          <input name="name" required placeholder="Nama lengkap user">
         </div>
 
         <div class="formgroup">
           <label>Company Email</label>
-          <input type="email" name="email" required placeholder="agent@ioh.co.id">
+          <input type="email" name="email" required placeholder="user@ioh.co.id">
         </div>
 
         <div class="formgroup full">
@@ -824,6 +824,15 @@ function openAgent() {
         </div>
 
         <div class="formgroup">
+          <label>User Role</label>
+          <select name="role" required>
+            <option value="agent">Agent</option>
+            <option value="management">Management</option>
+            <option value="supervisor">Admin</option>
+          </select>
+        </div>
+
+        <div class="formgroup">
           <label>Daily Target</label>
           <input type="number" name="target" value="30" min="1" max="500" required>
         </div>
@@ -832,12 +841,11 @@ function openAgent() {
 
       <div class="modalfoot">
         <button type="button" class="ghost" onclick="closeModal()">Cancel</button>
-        <button class="primary" type="submit">Create Agent Account</button>
+        <button class="primary" type="submit">Create User Account</button>
       </div>
     </form>
   `);
 }
-
 
 async function saveAgent(e) {
   e.preventDefault();
