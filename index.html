@@ -944,7 +944,7 @@ async function loadUserProfile(user) {
       return;
     }
 
-async function loadAssignmentsFromDatabase() {
+window.loadAssignmentsFromDatabase = async function() {
   try {
     // Ambil data Agent dari database
     const { data: agents, error: agentError } =
