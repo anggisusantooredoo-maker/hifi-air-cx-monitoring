@@ -231,7 +231,7 @@ function overview(){let m=metrics(state.tasks),rate=m.assigned?Math.round(m.done
  return heading('CX SUMATERA / OVERVIEW','HiFi Air CX Overview','Monitoring aktivitas survey pelanggan dan produktivitas agent.',`<button class="primary" onclick="openAssign()">＋ Assign Task</button><button class="ghost" onclick="exportCSV()">Export CSV</button>`)
  +`<div class="notice">Mode demo: data contoh tersimpan di browser ini saja. Belum tersinkron antar-agent atau antar-perangkat.</div><div class="cards">${card('Total Customers',state.customers.length,'Master database demo')}${card('Assigned Tasks',m.assigned,'Total task pada demo')}${card('Completed Survey',m.done,rate+'% completion rate')}${card('Pending / Follow-up',m.assigned-m.done,'Termasuk callback & belum dikerjakan')}</div><div class="grid2"><div class="panel"><div class="panelhead"><h3>Agent Productivity</h3><span class="muted">Completion rate</span></div>${state.agents.map(a=>{let x=metrics(tasksFor(a.email)),p=x.assigned?Math.round(x.done/x.assigned*100):0;return `<div class="barrow"><b>${esc(a.name.split(' ')[0])}</b><div class="track"><div class="fill" style="width:${p}%"></div></div><b>${p}%</b></div>`}).join('')}</div><div class="panel"><div class="panelhead"><h3>Task Status</h3><span class="muted">All assignments</span></div>${['Completed','Assigned','Callback','No Answer'].map(s=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf1ee"><span>${stat(s)}</span><b>${state.tasks.filter(t=>t.status===s).length}</b></div>`).join('')}</div></div><div class="panel"><div class="panelhead"><h3>Agent Summary</h3><span class="muted">All regions</span></div>${table(['Agent','Assigned','Completed','Achievement','Status'],rows)}</div>`}
 function tasksPage(){let list=role==='agent'?tasksFor(agentEmail):state.tasks;let q=filter.toLowerCase();list=list.filter(t=>{let c=customer(t.customerId);return (c.phone||'').includes(q)||(c.region||'').toLowerCase().includes(q)||(agent(t.agent).name||'').toLowerCase().includes(q)});let m=metrics(role==='agent'?tasksFor(agentEmail):state.tasks);
- let rows=list.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">${t.status==='Completed'?'View / Edit':'Open Survey'}</button></td></tr>`}).join('');
+ let rows=list.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','${['Completed','Callback','No Answer'].includes(t.status)?'view':'edit'}')">${['Completed','Callback','No Answer'].includes(t.status)?'View Survey':'Open Survey'}</button></td></tr>`}).join('');
  return heading(role==='agent'?'AGENT WORKSPACE':'CX OPERATIONS','Daily Assignments',role==='agent'?'Daftar pelanggan yang ditugaskan kepada Anda.':'Kelola distribusi tugas survey harian.',role==='agent'?'':`<button class="primary" onclick="openAssign()">＋ Assign Task</button>`)
  +`<div class="cards">${card('Assigned',m.assigned,'Task pada daftar')}${card('Completed',m.done,'Survey selesai')}${card('Callback',m.callback,'Perlu dihubungi ulang')}${card('No Answer',m.noanswer,'Tidak berhasil dihubungi')}</div><div class="panel"><div class="toolbar"><input class="field grow" placeholder="Cari nomor, region, agent..." value="${esc(filter)}" oninput="filter=this.value;render()"><select class="field" onchange="filterStatus(this.value)"><option value="">All status</option>${['Assigned','In Progress','Completed','No Answer','Callback'].map(s=>`<option>${s}</option>`).join('')}</select></div>${table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}</div>`}
 function filterStatus(v){let all=state.tasks;let list=role==='agent'?tasksFor(agentEmail):all;let filtered=list.filter(t=>!v||t.status===v);let rows=filtered.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Open Survey</button></td></tr>`}).join('');let tb=document.querySelector('#main .tablewrap');if(tb)tb.innerHTML=table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}
@@ -304,7 +304,7 @@ function agentsPage(){
   </div>`;
 }
 
-function followupsPage(){let rows=state.tasks.filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Update</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
+function followupsPage(){let rows=state.tasks.filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','edit')">Update Survey</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
 function performancePage(){let rows=state.agents.map(a=>{let m=metrics(tasksFor(a.email)),pct=m.assigned?Math.round(m.done/m.assigned*100):0,contact=tasksFor(a.email).filter(t=>t.outcome==='Reached').length,cr=m.attempted?Math.round(contact/m.attempted*100):0;return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${a.target}</td><td>${m.assigned}</td><td>${m.attempted}</td><td>${m.done}</td><td>${cr}%</td><td><b>${pct}%</b></td><td><div class="progress" style="width:85px"><span style="width:${pct}%"></span></div></td></tr>`}).join('');let m=metrics(state.tasks);return heading('MANAGEMENT REPORT','Agent Performance','Ringkasan productivity dan kualitas aktivitas survey.')+`<div class="notice">Angka pada halaman ini merupakan simulasi. Power BI belum terhubung pada prototype.</div><div class="cards">${card('Total Agent',state.agents.length,'Agent demo aktif')}${card('Total Attempts',m.attempted,'Pernah dicoba dihubungi')}${card('Completed Survey',m.done,'Survey tersimpan')}${card('Overall Completion',m.assigned?Math.round(m.done/m.assigned*100)+'%':'0%','Completed / Assigned')}</div><div class="panel"><div class="panelhead"><h3>Productivity by Agent</h3><button class="ghost smallbtn" onclick="exportCSV()">Export CSV</button></div>${table(['Agent / Region','Daily Target','Assigned','Attempted','Completed','Contact Rate','Achievement','Progress'],rows)}</div><div class="grid2" style="margin-top:15px"><div class="panel"><h3 style="font-size:14px">Performance Notes</h3><p class="muted">Completion rate = completed survey ÷ assigned task.</p><p class="muted">Contact rate = reached ÷ attempted.</p></div><div class="panel"><h3 style="font-size:14px">Data Governance</h3><p class="muted">Untuk live version, setiap agent hanya boleh mengakses assignment miliknya. Admin dan supervisor memiliki akses sesuai peran.</p></div></div>`}
 function openModal(content) {
   const backdrop = document.getElementById('modalback');
@@ -336,7 +336,8 @@ function closeModal() {
   document.getElementById('modalback').style.display = 'none';
 }
 
-window.openSurvey = function(id) {
+
+window.openSurvey = function(id, mode = 'edit') {
   let t = state.tasks.find(x => x.id === id);
 
   if (!t) {
@@ -344,13 +345,14 @@ window.openSurvey = function(id) {
     return;
   }
 
+  const isView = mode === 'view';
   let c = customer(t.customerId);
 
   openModal(`
-    <h2>Customer Survey</h2>
+    <h2>${isView ? 'View Customer Survey' : 'Update Customer Survey'}</h2>
     <div class="sub">${esc(c.phone)} · ${esc(c.region)} · ${esc(t.id)}</div>
 
-    <form onsubmit="saveSurvey(event,'${id}')">
+    <form ${isView ? 'onsubmit="return false"' : `onsubmit="saveSurvey(event,'${id}')"`}>
       <div class="formgrid">
 
         <div class="formgroup">
@@ -365,7 +367,7 @@ window.openSurvey = function(id) {
 
         <div class="formgroup">
           <label>Contact Outcome</label>
-          <select name="outcome">
+          <select name="outcome" ${isView ? 'disabled' : ''}>
             <option ${t.outcome==='Reached'?'selected':''}>Reached</option>
             <option ${t.outcome==='Not Reached'?'selected':''}>Not Reached</option>
             <option ${t.outcome==='Wrong Number'?'selected':''}>Wrong Number</option>
@@ -374,7 +376,7 @@ window.openSurvey = function(id) {
 
         <div class="formgroup">
           <label>Survey Result</label>
-          <select name="survey">
+          <select name="survey" ${isView ? 'disabled' : ''}>
             <option value="">Select result</option>
             ${['Satisfied','Neutral','Dissatisfied','Callback'].map(x =>
               `<option ${t.survey===x?'selected':''}>${x}</option>`
@@ -384,7 +386,7 @@ window.openSurvey = function(id) {
 
         <div class="formgroup">
           <label>Issue Category</label>
-          <select name="issue">
+          <select name="issue" ${isView ? 'disabled' : ''}>
             ${['None','Network','Device','Billing','Installation','Application','Other'].map(x =>
               `<option ${t.issue===x?'selected':''}>${x}</option>`
             ).join('')}
@@ -393,7 +395,7 @@ window.openSurvey = function(id) {
 
         <div class="formgroup">
           <label>Satisfaction Score (1–5)</label>
-          <select name="score">
+          <select name="score" ${isView ? 'disabled' : ''}>
             <option value="">Not rated</option>
             ${[1,2,3,4,5].map(x =>
               `<option ${t.score==x?'selected':''}>${x}</option>`
@@ -403,24 +405,26 @@ window.openSurvey = function(id) {
 
         <div class="formgroup">
           <label>Callback Date</label>
-          <input type="date" name="callback" value="${esc(t.callback||'')}">
+          <input type="date" name="callback"
+            value="${esc(t.callback||'')}" ${isView ? 'disabled' : ''}>
         </div>
 
         <div class="formgroup">
           <label>Call Attempts</label>
-          <input type="number" name="attempts" min="0" value="${t.attempts||0}">
+          <input type="number" name="attempts" min="0"
+            value="${t.attempts||0}" ${isView ? 'disabled' : ''}>
         </div>
 
         <div class="formgroup full">
           <label>Customer Feedback / Remarks</label>
-          <textarea name="remarks">${esc(t.remarks||'')}</textarea>
+          <textarea name="remarks" ${isView ? 'disabled' : ''}>${esc(t.remarks||'')}</textarea>
         </div>
 
       </div>
 
       <div class="modalfoot">
-        <button type="button" class="ghost" onclick="closeModal()">Cancel</button>
-        <button type="submit" class="primary">Save Survey</button>
+        <button type="button" class="ghost" onclick="closeModal()">Close</button>
+        ${isView ? '' : '<button type="submit" class="primary">Save Survey</button>'}
       </div>
     </form>
   `);
@@ -494,8 +498,48 @@ async function saveSurvey(e, id) {
 
     if (assignmentError) throw assignmentError;
 
-    // Simpan callback jika ada tanggal
-    if (callback) {
+    
+// Update status Follow-up
+const { data: existingFollowup, error: followupFindError } = await db
+  .from('followups')
+  .select('id')
+  .eq('assignment_id', id)
+  .maybeSingle();
+
+if (followupFindError) throw followupFindError;
+
+if (existingFollowup) {
+  const followupUpdate = status === 'Completed'
+    ? {
+        status: 'Completed',
+        notes: remarks || null
+      }
+    : {
+        callback_date: callback || null,
+        status: 'Pending',
+        notes: remarks || null
+      };
+
+  const { error: followupError } = await db
+    .from('followups')
+    .update(followupUpdate)
+    .eq('id', existingFollowup.id);
+
+  if (followupError) throw followupError;
+
+} else if (status === 'Callback' && callback) {
+  const { error: followupError } = await db
+    .from('followups')
+    .insert({
+      assignment_id: id,
+      callback_date: callback,
+      status: 'Pending',
+      notes: remarks || null
+    });
+
+  if (followupError) throw followupError;
+}
+
       const { data: existingFollowup, error: followupFindError } = await db
         .from('followups')
         .select('id')
@@ -1132,7 +1176,7 @@ async function loadUserProfile(user) {
       return;
     }
 
-window.loadAssignmentsFromDatabase = async function() {
+if (!profile) {
   try {
     // Ambil data Agent dari database
     const { data: agents, error: agentError } =
