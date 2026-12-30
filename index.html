@@ -1030,7 +1030,7 @@ window.loadAssignmentsFromDatabase = async function() {
     loginError.textContent = '';
 
    await loadCustomersFromDatabase();
-await loadAssignmentsFromDatabase();
+await window.loadAssignmentsFromDatabase();
 render();
 
   } catch (err) {
