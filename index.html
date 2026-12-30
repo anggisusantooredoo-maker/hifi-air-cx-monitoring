@@ -353,26 +353,34 @@ function customersPage(){
    </div>`;
   }
   
-function agentsPage(){
-  let rows=state.agents.map(a=>{
-    let m=metrics(tasksFor(a.email));
-    let isActive=a.status==='Active';
+
+function agentsPage() {
+  let rows = state.agents.map(a => {
+    let m = metrics(tasksFor(a.email));
+    let isActive = a.status === 'Active';
+
+    const roleLabels = {
+      supervisor: 'Admin',
+      management: 'Management',
+      agent: 'Agent'
+    };
 
     return `<tr>
       <td><b>${esc(a.id)}</b></td>
       <td>${esc(a.name)}</td>
       <td>${esc(a.email)}</td>
       <td>${esc(a.region)}</td>
-      <td>${a.target}</td>
+      <td>${roleLabels[a.role] || esc(a.role || '-')}</td>
+      <td>${a.role === 'agent' ? a.target : '-'}</td>
       <td>${stat(a.status)}</td>
-      <td>${m.done}/${m.assigned}</td>
+      <td>${a.role === 'agent' ? m.done + '/' + m.assigned : '-'}</td>
       <td>
         <button class="ghost" onclick="openEditAgent('${esc(a.id)}')">
           Edit
         </button>
-        <button class="${isActive?'ghost':'primary'}"
-          onclick="setAgentStatus('${esc(a.id)}','${isActive?'Inactive':'Active'}')">
-          ${isActive?'Nonaktifkan':'Aktifkan'}
+        <button class="${isActive ? 'ghost' : 'primary'}"
+          onclick="setAgentStatus('${esc(a.id)}','${isActive ? 'Inactive' : 'Active'}')">
+          ${isActive ? 'Nonaktifkan' : 'Aktifkan'}
         </button>
       </td>
     </tr>`;
@@ -380,17 +388,18 @@ function agentsPage(){
 
   return heading(
     'USER ADMINISTRATION',
-    'Agent Management',
-    'Kelola akun, email, wilayah, dan status Agent.',
-    `<button class="primary" onclick="openAgent()">＋ Add Agent</button>`
-  )+
+    'User Management',
+    'Kelola akun Admin, Management, dan Agent dalam satu halaman.',
+    `<button class="primary" onclick="openAgent()">＋ Add User</button>`
+  ) +
   `<div class="panel">
     ${table(
-      ['Agent ID','Name','Company Email','Region','Daily Target','Status','Completed / Assigned','Action'],
+      ['User ID','Name','Company Email','Region','Role','Daily Target','Status','Completed / Assigned','Action'],
       rows
     )}
   </div>`;
 }
+
 
 function followupsPage(){let rows=state.tasks.filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','edit')">Update Survey</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
 function performancePage(){
