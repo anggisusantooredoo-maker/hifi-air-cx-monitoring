@@ -115,17 +115,42 @@ main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:
 </header>
 
 <div class="shell">
+
 <aside>
- <div class="navlabel">WORKSPACE</div>
- <button class="nav active" data-page="overview" onclick="go('overview')"><span class="ico">▦</span> Overview</button>
- <button class="nav" data-page="tasks" onclick="go('tasks')"><span class="ico">☷</span> Daily Assignments</button>
- <button class="nav" data-page="customers" onclick="go('customers')"><span class="ico">♙</span> Customer Database</button>
- <button class="nav" data-page="agents" onclick="go('agents')"><span class="ico">♧</span> Agent Management</button>
- <button class="nav" data-page="followups" onclick="go('followups')"><span class="ico">↻</span> Follow-up</button>
- <div class="navlabel">REPORTING</div>
- <button class="nav" data-page="performance" onclick="go('performance')"><span class="ico">▥</span> Agent Performance</button>
- <div class="sidefoot"><b>Demo environment</b><br>Data hanya tersimpan di browser ini. Bukan database online bersama.</div>
+  <div class="navlabel" id="workspaceLabel">WORKSPACE</div>
+
+  <button class="nav active" id="navOverview" data-page="overview" onclick="go('overview')">
+    <span class="ico">▦</span> Overview
+  </button>
+
+  <button class="nav" id="navTasks" data-page="tasks" onclick="go('tasks')">
+    <span class="ico">☷</span> Daily Assignments
+  </button>
+
+  <button class="nav" id="navCustomers" data-page="customers" onclick="go('customers')">
+    <span class="ico">♙</span> Customer Database
+  </button>
+
+  <button class="nav" id="navAgents" data-page="agents" onclick="go('agents')">
+    <span class="ico">♧</span> Agent Management
+  </button>
+
+  <button class="nav" id="navFollowups" data-page="followups" onclick="go('followups')">
+    <span class="ico">↻</span> Follow-up
+  </button>
+
+  <div class="navlabel" id="reportingLabel">REPORTING</div>
+
+  <button class="nav" id="navPerformance" data-page="performance" onclick="go('performance')">
+    <span class="ico">▥</span> Agent Performance
+  </button>
+
+  <div class="sidefoot">
+    <b>HiFi Air CX Monitoring</b><br>
+    Sumatera · Customer Experience
+  </div>
 </aside>
+
 <div id="loginScreen" style="
 display:none;
 position:fixed;
