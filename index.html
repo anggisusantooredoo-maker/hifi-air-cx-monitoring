@@ -1068,13 +1068,22 @@ async function saveEditedAgent(e) {
 }
 
 
+
 async function setAgentStatus(agentId, newStatus) {
   const a = state.agents.find(x => x.id === agentId);
-  if (!a) return alert('Agent tidak ditemukan.');
+  if (!a) return alert('User tidak ditemukan.');
 
-  const action = newStatus === 'Inactive' ? 'menonaktifkan' : 'mengaktifkan kembali';
+  if (a.id === state.currentUser?.id) {
+    return alert('Anda tidak dapat menonaktifkan akun yang sedang digunakan.');
+  }
 
-  if (!confirm('Apakah Anda yakin ingin ' + action + ' Agent ' + a.name + '?')) {
+  const action = newStatus === 'Inactive'
+    ? 'menonaktifkan'
+    : 'mengaktifkan kembali';
+
+  if (!confirm(
+    'Apakah Anda yakin ingin ' + action + ' User ' + a.name + '?'
+  )) {
     return;
   }
 
@@ -1086,21 +1095,27 @@ async function setAgentStatus(agentId, newStatus) {
           name: a.name,
           email: a.email,
           region: a.region,
-          daily_target: Number(a.target || 30),
+          role: a.role || 'agent',
+          daily_target: a.role === 'agent'
+            ? Number(a.target || 30)
+            : 0,
           status: newStatus
         }
       });
 
     if (error) throw new Error(error.message);
-    if (!data?.success) throw new Error(data?.error || 'Perubahan status gagal');
+    if (!data?.success) {
+      throw new Error(data?.error || 'Perubahan status gagal');
+    }
 
-    alert('Status Agent berhasil diubah menjadi ' + newStatus + '.');
+    alert('Status User berhasil diubah menjadi ' + newStatus + '.');
 
     await loadAgentsFromDatabase();
+    render();
 
   } catch (err) {
-    alert('Gagal mengubah status Agent: ' + err.message);
-    console.error('AGENT STATUS ERROR:', err);
+    alert('Gagal mengubah status User: ' + err.message);
+    console.error('USER STATUS ERROR:', err);
   }
 }
 
@@ -1108,24 +1123,24 @@ async function setAgentStatus(agentId, newStatus) {
 async function loadAgentsFromDatabase() {
   const { data, error } = await window.hifiSupabase
     .from('agents')
-    .select('*')
+    .select('id,name,email,region,role,daily_target,status')
     .order('name');
 
   if (error) throw error;
 
-  state.agents = data.map(a => ({
+  state.agents = (data || []).map(a => ({
     id: a.id,
-    name: a.name,
-    email: a.email,
-    region: a.region,
-    target: a.daily_target,
-    status: a.status
+    name: a.name || '',
+    email: a.email || '',
+    region: a.region || '',
+    role: a.role || '',
+    target: a.daily_target || 0,
+    status: a.status || ''
   }));
 
   save();
   render();
 }
-
 
 let pendingExcelRows = [];
 let pendingExcelFileName = "";
