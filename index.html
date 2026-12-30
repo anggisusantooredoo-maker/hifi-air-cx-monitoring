@@ -1139,19 +1139,20 @@ window.loadAssignmentsFromDatabase = async function() {
 
     // 1. Load agents dari Supabase
     const { data: agents, error: agentError } = await db
-      .from('agents')
-      .select('id,name,email,region,daily_target,status');
+  .from('agents')
+  .select('id,name,email,region,role,daily_target,status');
 
     if (agentError) throw agentError;
 
-    state.agents = (agents || []).map(a => ({
-      id: a.id,
-      name: a.name || '',
-      email: a.email || '',
-      region: a.region || '',
-      target: a.daily_target || 0,
-      status: a.status || ''
-    }));
+   state.agents = (agents || []).map(a => ({
+  id: a.id,
+  name: a.name || '',
+  email: a.email || '',
+  region: a.region || '',
+  role: a.role || '',
+  target: a.daily_target || 0,
+  status: a.status || ''
+}));
 
     // 2. Load assignments dari Supabase
     const { data: assignments, error: assignmentError } = await db
