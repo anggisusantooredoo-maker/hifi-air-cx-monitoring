@@ -348,7 +348,68 @@ function openSurvey(id){let t=state.tasks.find(x=>x.id===id),c=customer(t.custom
 </div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Survey</button></div></form>`)}
 function saveSurvey(e,id){e.preventDefault();let f=new FormData(e.target),t=state.tasks.find(x=>x.id===id);t.outcome=f.get('outcome');t.survey=f.get('survey');t.issue=f.get('issue');t.score=f.get('score');t.callback=f.get('callback');t.attempts=Number(f.get('attempts')||0);t.remarks=f.get('remarks');t.status=t.survey==='Callback'?'Callback':t.outcome==='Not Reached'?'No Answer':t.survey?'Completed':'In Progress';t.completed=t.status==='Completed'?new Date().toLocaleString('sv-SE') : '';save();closeModal();render()}
 function openAssign(){openModal(`<h2>Assign Daily Survey</h2><div class="sub">Buat tugas baru untuk agent.</div><form onsubmit="saveAssign(event)"><div class="formgrid"><div class="formgroup"><label>Customer</label><select name="customer" required>${state.customers.map(c=>`<option value="${c.id}">${esc(c.phone)} · ${esc(c.region)}</option>`).join('')}</select></div><div class="formgroup"><label>Agent</label><select name="agent" required>${state.agents.map(a=>`<option value="${a.email}">${esc(a.name)}</option>`).join('')}</select></div><div class="formgroup"><label>Assignment Date</label><input type="date" name="date" value="${dateToday()}" required></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Create Assignment</button></div></form>`)}
-function saveAssign(e){e.preventDefault();let f=new FormData(e.target),id='TASK'+String(Date.now()).slice(-6);state.tasks.push({id,customerId:f.get('customer'),agent:f.get('agent'),date:f.get('date'),status:'Assigned',attempts:0,outcome:'',survey:'',issue:'',score:'',remarks:'',callback:'',completed:''});save();closeModal();render()}
+
+async function saveAssign(e) {
+  e.preventDefault();
+
+  const form = new FormData(e.target);
+  const customerId = form.get('customer');
+  const agentEmailValue = form.get('agent');
+  const assignmentDate = form.get('date');
+
+  const selectedCustomer = state.customers.find(
+    c => c.id === customerId
+  );
+
+  const selectedAgent = state.agents.find(
+    a => a.email === agentEmailValue
+  );
+
+  if (!selectedCustomer || !selectedCustomer.dbId) {
+    alert('Data pelanggan tidak ditemukan di database.');
+    return;
+  }
+
+  if (!selectedAgent) {
+    alert('Data Agent tidak ditemukan.');
+    return;
+  }
+
+  const button = e.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const { error } = await window.hifiSupabase
+      .from('assignments')
+      .insert({
+        customer_id: selectedCustomer.dbId,
+        agent_id: selectedAgent.id,
+        assignment_date: assignmentDate,
+        status: 'Assigned',
+        attempts: 0,
+        assignment_source: 'manual'
+      });
+
+    if (error) throw error;
+
+    await loadAssignmentsFromDatabase();
+
+    closeModal();
+    render();
+
+    alert('Assignment berhasil disimpan ke database.');
+
+  } catch (error) {
+    console.error('SAVE ASSIGNMENT ERROR:', error);
+    alert('Gagal menyimpan assignment: ' + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Create Assignment';
+  }
+}
+
 function openCustomer(){openModal(`<h2>Add Customer</h2><form onsubmit="saveCustomer(event)"><div class="formgrid"><div class="formgroup"><label>Customer ID</label><input name="id" required placeholder="HFA0009"></div><div class="formgroup"><label>Phone Number (dummy)</label><input name="phone" required placeholder="080000000009"></div><div class="formgroup"><label>Customer Name</label><input name="name" placeholder="Customer Demo"></div><div class="formgroup"><label>Region</label><input name="region" required placeholder="Medan"></div><div class="formgroup"><label>Product</label><input name="product" value="HiFi Air"></div><div class="formgroup"><label>Service Status</label><select name="service"><option>Active</option><option>Suspended</option><option>Terminated</option></select></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Customer</button></div></form>`)}
 function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);state.customers.push({id:f.get('id'),phone:f.get('phone'),name:f.get('name'),region:f.get('region'),product:f.get('product'),service:f.get('service'),priority:'Normal'});save();closeModal();render()}
 
