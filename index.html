@@ -430,6 +430,7 @@ window.openSurvey = function(id, mode = 'edit') {
   `);
 };
 
+
 async function saveSurvey(e, id) {
   e.preventDefault();
 
@@ -461,7 +462,7 @@ async function saveSurvey(e, id) {
   try {
     const db = window.hifiSupabase;
 
-    // Simpan hasil survey
+    // Simpan atau update survey yang sudah ada
     const { data: existingSurvey, error: findError } = await db
       .from('surveys')
       .select('id')
@@ -477,7 +478,9 @@ async function saveSurvey(e, id) {
       issue_category: issue || null,
       satisfaction_score: score ? Number(score) : null,
       remarks: remarks || null,
-      completed_at: status === 'Completed' ? new Date().toISOString() : null
+      completed_at: status === 'Completed'
+        ? new Date().toISOString()
+        : null
     };
 
     const surveyQuery = existingSurvey
@@ -498,68 +501,44 @@ async function saveSurvey(e, id) {
 
     if (assignmentError) throw assignmentError;
 
-    
-// Update status Follow-up
-const { data: existingFollowup, error: followupFindError } = await db
-  .from('followups')
-  .select('id')
-  .eq('assignment_id', id)
-  .maybeSingle();
+    // Update atau buat Follow-up
+    const { data: existingFollowup, error: followupFindError } = await db
+      .from('followups')
+      .select('id')
+      .eq('assignment_id', id)
+      .maybeSingle();
 
-if (followupFindError) throw followupFindError;
+    if (followupFindError) throw followupFindError;
 
-if (existingFollowup) {
-  const followupUpdate = status === 'Completed'
-    ? {
-        status: 'Completed',
-        notes: remarks || null
-      }
-    : {
-        callback_date: callback || null,
-        status: 'Pending',
-        notes: remarks || null
-      };
+    if (existingFollowup) {
+      const followupUpdate = status === 'Completed'
+        ? {
+            status: 'Completed',
+            notes: remarks || null
+          }
+        : {
+            callback_date: callback || null,
+            status: 'Pending',
+            notes: remarks || null
+          };
 
-  const { error: followupError } = await db
-    .from('followups')
-    .update(followupUpdate)
-    .eq('id', existingFollowup.id);
-
-  if (followupError) throw followupError;
-
-} else if (status === 'Callback' && callback) {
-  const { error: followupError } = await db
-    .from('followups')
-    .insert({
-      assignment_id: id,
-      callback_date: callback,
-      status: 'Pending',
-      notes: remarks || null
-    });
-
-  if (followupError) throw followupError;
-}
-
-      const { data: existingFollowup, error: followupFindError } = await db
+      const { error: followupError } = await db
         .from('followups')
-        .select('id')
-        .eq('assignment_id', id)
-        .maybeSingle();
+        .update(followupUpdate)
+        .eq('id', existingFollowup.id);
 
-      if (followupFindError) throw followupFindError;
+      if (followupError) throw followupError;
 
-      const followupData = {
-        assignment_id: id,
-        callback_date: callback,
-        status: 'Pending',
-        notes: remarks || null
-      };
+    } else if (status === 'Callback' && callback) {
+      const { error: followupError } = await db
+        .from('followups')
+        .insert({
+          assignment_id: id,
+          callback_date: callback,
+          status: 'Pending',
+          notes: remarks || null
+        });
 
-      const followupQuery = existingFollowup
-        ? db.from('followups').update(followupData).eq('id', existingFollowup.id)
-        : db.from('followups').insert(followupData);
-
-      const { error: followupError } = await followupQuery;
       if (followupError) throw followupError;
     }
 
