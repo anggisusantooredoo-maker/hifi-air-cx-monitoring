@@ -232,6 +232,9 @@ padding:20px;
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="./supabase-config.js"></script>
 
 <script>
@@ -348,7 +351,7 @@ function managementOverview(){
   const tasks=analyticsScopedTasks(),m=metrics(tasks),active=operational().filter(a=>a.status==='Active'&&(!dashboardRegion||a.region===dashboardRegion)).length;
   const reached=tasks.filter(t=>t.outcome==='Reached').length, attempted=tasks.filter(t=>Number(t.attempts)>0).length,cs=cxCSATStats(tasks);
   const customers=state.customers.filter(c=>!dashboardRegion||c.region===dashboardRegion).length;
-  return heading('MANAGEMENT / SUMATERA','Management Overview','Ringkasan CX Sumatera · data aktual dari survei',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)
+  return heading('MANAGEMENT / SUMATERA','Management Overview','Ringkasan CX Sumatera · data aktual dari survei',`<button class="ghost" onclick="exportCSV()">CSV</button><button class="ghost" onclick="exportPDF()">PDF</button><button class="primary" onclick="exportPPT()">PPT</button>`)
     +analyticsFilters(false)
     +`<div class="analytics-kpis">${card('Pelanggan',customers,'Database pelanggan')}${card('Contactability',attempted?rate(reached,attempted)+'%':'N/A',`${reached} reached / ${attempted} attempted`)}${card('CSAT',cs.valid?cs.percentage.toFixed(1)+'%':'N/A',`${cs.satisfied} puas / ${cs.valid} skor valid`)}${card('Survei Selesai',m.done,'Completed')}</div>`
     +`<div class="analytics-grid"><section class="panel analytics-panel"><h3>Tren CSAT & Contactability</h3>${analyticsTrend(tasks,'cx')}</section><section class="panel analytics-panel"><h3>Contact Outcome</h3>${analyticsDonut(tasks)}</section></div>`
@@ -457,7 +460,7 @@ function performancePage(){
  const tasks=analyticsScopedTasks(),m=metrics(tasks),attempted=tasks.filter(t=>Number(t.attempts)>0).length,reached=tasks.filter(t=>t.outcome==='Reached').length,cs=cxCSATStats(tasks);
  const agents=operational().filter(a=>!dashboardRegion||a.region===dashboardRegion).filter(a=>!analyticsAgent||a.email===analyticsAgent);
  const rows=agents.map(a=>{const ts=tasks.filter(t=>t.agent===a.email),x=metrics(ts),at=ts.filter(t=>Number(t.attempts)>0).length,reach=ts.filter(t=>t.outcome==='Reached').length,c=cxCSATStats(ts);return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${x.assigned}</td><td>${x.done}</td><td>${at?rate(reach,at)+'%':'N/A'}</td><td>${c.valid?c.percentage.toFixed(1)+'%':'N/A'}</td><td>${c.valid}</td></tr>`}).join('');
- return heading('MANAGEMENT REPORT','Agent Performance','Produktivitas dan kualitas survei per Agent',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)
+ return heading('MANAGEMENT REPORT','Agent Performance','Produktivitas dan kualitas survei per Agent',`<button class="ghost" onclick="exportCSV()">CSV</button><button class="ghost" onclick="exportPDF()">PDF</button><button class="primary" onclick="exportPPT()">PPT</button>`)
  +analyticsFilters(true)
  +`<div class="analytics-kpis">${card('Assigned',m.assigned,'Total tugas')}${card('Attempted',attempted,'Pernah dicoba')}${card('Completed',m.done,'Survei selesai')}${card('Achievement',m.assigned?rate(m.done,m.assigned)+'%':'N/A','Completed / Assigned')}</div>`
  +`<div class="analytics-grid"><section class="panel analytics-panel"><h3>Produktivitas Agent</h3>${analyticsProductivity(tasks,agents)}</section><section class="panel analytics-panel"><h3>Pencapaian Harian</h3>${analyticsTrend(tasks,'completion')}</section></div>`
@@ -1294,8 +1297,57 @@ async function confirmExcelImport() {
   }
 }
 
-function exportCSV(){let exportTasks=role==='agent'?tasksFor(agentEmail):state.tasks;let rows=[['AssignmentID','CustomerID','PhoneNumber','Region','AgentEmail','AssignmentDate','Status','Attempts','ContactOutcome','SurveyResult','IssueCategory','SatisfactionScore','Remarks','CallbackDate'],...exportTasks.map(t=>{let c=customer(t.customerId);return [t.id,t.customerId,c.phone,c.region,t.agent,t.date,t.status,t.attempts,t.outcome,t.survey,t.issue,t.score,t.remarks,t.callback]})];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hifi-cx-assignments-demo.csv';a.click();URL.revokeObjectURL(a.href)}
-
+function reportTasks(){
+  if(role==='agent')return tasksFor(agentEmail);
+  if(page==='performance'||(page==='overview'&&role==='management'))return analyticsScopedTasks();
+  return state.tasks;
+}
+function reportTitle(){return page==='performance'?'Agent Performance':page==='overview'&&role==='management'?'Management Overview':'HiFi Air CX Survey Report';}
+function reportRows(tasks){return tasks.map(t=>{const c=customer(t.customerId);return [t.id,c.phone||'',c.region||'',agent(t.agent).name||t.agent||'',t.date||'',t.status||'',t.attempts||0,t.outcome||'',t.issue||'',t.score??''];});}
+const reportHeaders=['Assignment ID','Phone','Region','Agent','Date','Status','Attempts','Outcome','Issue','Score'];
+function reportSummary(tasks){
+ const m=metrics(tasks),reached=tasks.filter(t=>t.outcome==='Reached').length,attempted=tasks.filter(t=>Number(t.attempts)>0).length,c=cxCSATStats(tasks);
+ return [['Assigned',String(m.assigned)],['Attempted',String(attempted)],['Completed',String(m.done)],['Contactability',attempted?(reached/attempted*100).toFixed(1)+'%':'N/A'],['CSAT',c.valid?c.percentage.toFixed(1)+'%':'N/A'],['CSAT valid scores',String(c.valid)]];
+}
+function reportName(ext){return 'hifi-air-'+(page==='performance'?'agent-performance':page==='overview'?'overview':'survey-report')+'-'+dateToday()+'.'+ext;}
+function exportCSV(){
+ const tasks=reportTasks(),rows=[reportHeaders,...reportRows(tasks)];
+ const safe=v=>{let x=String(v??'');if(/^[\s]*[=+@-]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
+ const csv='\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=reportName('csv');a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function exportPDF(){
+ try{
+  if(!window.jspdf?.jsPDF)throw new Error('Library PDF belum dimuat. Periksa koneksi internet.');
+  const tasks=reportTasks(),doc=new window.jspdf.jsPDF({orientation:'landscape'}),summary=reportSummary(tasks);
+  doc.setFillColor(32,33,36);doc.rect(0,0,297,26,'F');doc.setTextColor(255,212,0);doc.setFontSize(18);doc.text('HiFi Air | '+reportTitle(),14,17);
+  doc.setTextColor(40,40,40);doc.setFontSize(10);doc.text('Generated: '+new Date().toLocaleString('id-ID')+'  |  Filtered assignments: '+tasks.length,14,35);
+  doc.text(summary.map(([k,v])=>k+': '+v).join('     '),14,43,{maxWidth:270});
+  if(typeof doc.autoTable==='function')doc.autoTable({startY:52,head:[reportHeaders],body:reportRows(tasks).map(row=>row.map(x=>String(x))),styles:{fontSize:7,cellPadding:2},headStyles:{fillColor:[32,33,36],textColor:[255,212,0]},margin:{left:10,right:10}});
+  else{doc.setFontSize(11);doc.text('Summary report. Detailed table available in CSV.',14,60);}
+  doc.save(reportName('pdf'));
+ }catch(e){console.error('PDF EXPORT:',e);alert('Gagal membuat PDF: '+e.message);}
+}
+async function exportPPT(){
+ try{
+  if(!window.PptxGenJS)throw new Error('Library PowerPoint belum dimuat. Periksa koneksi internet.');
+  const tasks=reportTasks(),pptx=new window.PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='HiFi Air CX Monitoring';pptx.subject=reportTitle();pptx.title=reportTitle();pptx.lang='id-ID';
+  const C={dark:'202124',yellow:'FFD400',white:'FFFFFF',gray:'667078',green:'20A463',red:'F56D50'};
+  const text=(slide,value,x,y,w,h,opt={})=>slide.addText(String(value),{x,y,w,h,fontFace:'Arial',fontSize:14,color:C.dark,margin:0,breakLine:false,...opt});
+  const base=(title)=>{const slide=pptx.addSlide();slide.background={color:'F6F7F9'};slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:0.72,line:{color:C.dark},fill:{color:C.dark}});text(slide,'HiFi Air  |  '+title,0.45,0.16,12.4,0.4,{bold:true,fontSize:22,color:C.yellow});return slide;};
+  let slide=base(reportTitle());text(slide,'CX Analytics | '+new Date().toLocaleDateString('id-ID'),0.55,0.95,11,0.4,{fontSize:18});
+  const summary=reportSummary(tasks);summary.forEach(([k,v],i)=>{const x=.55+(i%3)*4.15,y=1.65+Math.floor(i/3)*1.35;slide.addShape(pptx.ShapeType.roundRect,{x,y,w:3.85,h:1.1,rectRadius:.12,line:{color:'E5E7EB'},fill:{color:C.white},radius:.1});text(slide,k,x+.2,y+.14,3.4,.25,{fontSize:12,color:C.gray});text(slide,v,x+.2,y+.46,3.4,.5,{fontSize:25,bold:true});});
+  const outcome=['Reached','Not Reached','Wrong Number'].map(v=>[v,tasks.filter(t=>t.outcome===v).length]);
+  const issues=ISSUE_CATEGORIES.map(v=>[v,tasks.filter(t=>t.outcome==='Reached'&&t.issue===v).length]);
+  slide=base('Contact Outcome & Issue Category');
+  const bars=(list,x,y,width,maxHeight)=>{const max=Math.max(1,...list.map(r=>r[1]));list.forEach(([label,n],i)=>{const yy=y+i*maxHeight/list.length;text(slide,label,x,yy,1.55,.28,{fontSize:12});slide.addShape(pptx.ShapeType.rect,{x:x+1.55,y:yy+.03,w:Math.max(.01,n/max*(width-2.15)),h:.22,line:{color:C.yellow},fill:{color:C.yellow}});text(slide,n,x+width-.45,yy,.45,.28,{fontSize:12,bold:true});});};
+  text(slide,'Contact Outcome',.55,1,5,.4,{fontSize:19,bold:true});bars(outcome,.55,1.7,5.8,3.4);
+  text(slide,'Issue Category (Reached)',6.8,1,5.8,.4,{fontSize:19,bold:true});bars(issues,6.8,1.55,5.9,4.6);
+  const agents=operational().filter(a=>tasks.some(t=>t.agent===a.email));
+  if(agents.length){slide=base('Agent Performance');const ranked=agents.map(a=>{const ts=tasks.filter(t=>t.agent===a.email);return [a.name,ts.filter(t=>t.status==='Completed').length,ts.length,cxCSATStats(ts)];}).sort((a,b)=>b[1]-a[1]).slice(0,12);ranked.forEach(([name,done,total,cs],i)=>{const yy=1.1+i*.45;text(slide,name,.55,yy,3.2,.3,{fontSize:12});slide.addShape(pptx.ShapeType.rect,{x:3.85,y:yy+.04,w:Math.max(.01,done/Math.max(1,total)*5.4),h:.22,line:{color:C.yellow},fill:{color:C.yellow}});text(slide,done+'/'+total,9.45,yy,1,.3,{fontSize:12});text(slide,cs.valid?cs.percentage.toFixed(0)+'% CSAT':'N/A CSAT',10.6,yy,2,.3,{fontSize:12});});}
+  await pptx.writeFile({fileName:reportName('pptx')});
+ }catch(e){console.error('PPT EXPORT:',e);alert('Gagal membuat PPT: '+e.message);}
+}
 async function initAuth() {
   const loginScreen = document.getElementById('loginScreen');
   const loginForm = document.getElementById('loginForm');
