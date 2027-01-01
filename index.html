@@ -106,6 +106,18 @@ aside{background:#202124;border-right:0;color:white}.nav{color:#d2d4d6}.nav:hove
 .cx-chart-track{height:11px;background:#edf0f2;border-radius:10px;overflow:hidden}.cx-chart-fill{height:100%;border-radius:10px;background:#ffd400}
 .cx-chart-note{margin-top:14px;color:#667078;font-size:11px}.cx-csat-value{font-size:38px;font-weight:800;color:#9b7b00;margin:14px 0}
 @media(max-width:1050px){.cx-chart-grid{grid-template-columns:1fr}}
+
+/* Executive Analytics 2.0 */
+.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 18px}
+.analytics-kpis .card{border-top:0;border-left:4px solid #ffd400;min-width:0}
+.analytics-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.analytics-grid.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.analytics-panel{min-width:0;overflow:hidden}.analytics-panel h3{font-size:15px;margin:0 0 14px}
+.analytics-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#667078;margin-top:10px}.analytics-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.analytics-svg{width:100%;height:auto;display:block}.analytics-donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.analytics-donut{width:175px;height:175px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}.analytics-donut-hole{width:112px;height:112px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.analytics-donut-hole strong{font-size:24px}.analytics-donut-hole small{font-size:10px;color:#667078}.analytics-donut-list{flex:1;min-width:140px;font-size:12px}.analytics-donut-list div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee}
+.analytics-bar-row{display:grid;grid-template-columns:minmax(75px,120px) 1fr 45px;gap:9px;align-items:center;margin:12px 0;font-size:12px}.analytics-bar-track{height:13px;background:#eef0f2;border-radius:5px;overflow:hidden}.analytics-bar-fill{height:100%;background:#ffd400;border-radius:5px}.analytics-stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#eee}.analytics-stack>span{height:100%}.analytics-caption{font-size:11px;color:#667078;margin-top:10px}.analytics-score{display:flex;align-items:end;gap:12px;height:170px;border-bottom:1px solid #ddd}.analytics-score-col{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:end;height:100%;gap:5px}.analytics-score-col b{font-size:11px}.analytics-score-col span{display:block;border-radius:5px 5px 0 0;background:#ffd400}.analytics-score-col small{font-size:11px}.analytics-filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.analytics-filters label{font-size:12px;font-weight:700}.analytics-filters .field{min-width:130px}.analytics-empty{color:#667078;font-size:12px;padding:24px 0;text-align:center}
+@media(max-width:1050px){.analytics-grid,.analytics-grid.equal{grid-template-columns:1fr}}
+@media(max-width:650px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-filters .field{min-width:0;max-width:100%}.analytics-donut-wrap{justify-content:center}}
 </style></head>
 <body>
 
@@ -332,7 +344,17 @@ function scopedTasks(){return filteredOps().filter(t=>!dashboardRegion||customer
 function regionSummary(tasks){let regions=[...new Set(state.customers.map(c=>c.region).filter(Boolean))].filter(r=>!dashboardRegion||r===dashboardRegion).sort();return regions.map(r=>{let rt=tasks.filter(t=>customer(t.customerId).region===r),m=metrics(rt),agents=new Set(rt.map(t=>t.agent).filter(Boolean)).size;return `<tr><td><b>${esc(r)}</b></td><td>${agents}</td><td>${state.customers.filter(c=>c.region===r).length}</td><td>${m.done} / ${m.assigned}</td><td>${rate(m.done,m.assigned)}%</td></tr>`}).join('')}
 function statusDistribution(tasks){let total=tasks.length;return `<div class="statusgrid">${['Completed','Assigned','In Progress','Callback','No Answer'].map((s,i)=>{let n=tasks.filter(t=>t.status===s).length;return `<div class="statusline"><span>${stat(s)}</span><div class="track"><div class="fill" style="width:${rate(n,total)}%;background:${['#1d9960','#5b83c5','#e7ac23','#f1ba36','#d76a6a'][i]}"></div></div><b>${n}</b></div>`}).join('')}</div>`}
 function trendChart(tasks){let days=[...new Set(tasks.map(t=>t.date).filter(Boolean))].sort().slice(-7);if(!days.length)return '<p class="empty">Belum ada aktivitas.</p>';let values=days.map(d=>tasks.filter(t=>t.date===d).length),max=Math.max(1,...values);return `<div class="trendbars">${days.map((d,i)=>`<div class="trendcol"><b>${values[i]}</b><div class="trendbar" style="height:${Math.max(6,values[i]/max*125)}px"></div><small>${esc(d.slice(5))}</small></div>`).join('')}</div><div class="muted" style="font-size:11px">Jumlah assignment berdasarkan tanggal penugasan</div>`}
-function managementOverview(){let tasks=scopedTasks(),m=metrics(tasks),active=operational().filter(a=>a.status==='Active'&&(!dashboardRegion||a.region===dashboardRegion)).length,reached=tasks.filter(t=>t.outcome==='Reached').length;return heading('MANAGEMENT / SUMATERA','Management Dashboard','Analitik Customer Experience dan produktivitas Agent.',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)+scopeFilters()+`<div class="cards">${card('Agent Aktif',active,'Agent operasional')}${card('Tingkat Kontak',rate(reached,m.attempted)+'%','Reached / attempted')}${card('CSAT',cxCSATStats(tasks).valid?cxCSATStats(tasks).percentage.toFixed(1)+'%':'N/A','Reached · skor valid 1–5')}${card('Follow-up Selesai',m.done,'Completed survey')}${card('Total Pelanggan',state.customers.filter(c=>!dashboardRegion||c.region===dashboardRegion).length,'Database pelanggan')}</div><div class="grid2"><section class="panel"><div class="panelhead"><h3>Tren Aktivitas</h3><span class="muted">7 tanggal terakhir</span></div>${trendChart(tasks)}</section><section class="panel"><div class="panelhead"><h3>Distribusi Status Pelanggan</h3><span class="muted">Berdasarkan assignment</span></div>${statusDistribution(tasks)}</section></div>${cxAnalyticsCharts(tasks)}<section class="panel"><div class="panelhead"><h3>Monitoring Seluruh Wilayah</h3><span class="muted">Penyelesaian survey</span></div>${table(['Wilayah','Agent Bertugas','Pelanggan','Selesai / Tugas','Completion'],regionSummary(tasks))}</section>`}
+function managementOverview(){
+  const tasks=analyticsScopedTasks(),m=metrics(tasks),active=operational().filter(a=>a.status==='Active'&&(!dashboardRegion||a.region===dashboardRegion)).length;
+  const reached=tasks.filter(t=>t.outcome==='Reached').length, attempted=tasks.filter(t=>Number(t.attempts)>0).length,cs=cxCSATStats(tasks);
+  const customers=state.customers.filter(c=>!dashboardRegion||c.region===dashboardRegion).length;
+  return heading('MANAGEMENT / SUMATERA','Management Overview','Ringkasan CX Sumatera · data aktual dari survei',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)
+    +analyticsFilters(false)
+    +`<div class="analytics-kpis">${card('Pelanggan',customers,'Database pelanggan')}${card('Contactability',attempted?rate(reached,attempted)+'%':'N/A',`${reached} reached / ${attempted} attempted`)}${card('CSAT',cs.valid?cs.percentage.toFixed(1)+'%':'N/A',`${cs.satisfied} puas / ${cs.valid} skor valid`)}${card('Survei Selesai',m.done,'Completed')}</div>`
+    +`<div class="analytics-grid"><section class="panel analytics-panel"><h3>Tren CSAT & Contactability</h3>${analyticsTrend(tasks,'cx')}</section><section class="panel analytics-panel"><h3>Contact Outcome</h3>${analyticsDonut(tasks)}</section></div>`
+    +`<div class="analytics-grid equal"><section class="panel analytics-panel"><h3>Issue Category</h3>${analyticsBars(tasks.filter(t=>t.outcome==='Reached'),'issue',ISSUE_CATEGORIES)}</section><section class="panel analytics-panel"><h3>Distribusi Skor Kepuasan</h3>${analyticsScores(tasks)}</section></div>`
+    +`<section class="panel analytics-panel" style="margin-bottom:16px"><h3>Performa Wilayah</h3>${analyticsRegionTable(tasks)}</section>`;
+}
 function supervisorOverview(){let tasks=scopedTasks().filter(t=>(!supervisorAgent||t.agent===supervisorAgent)&&(!supervisorDate||t.date===supervisorDate)),m=metrics(tasks),pending=tasks.filter(t=>['Callback','No Answer','Assigned','In Progress'].includes(t.status));let filters=`<div class="toolbar dashboardfilters"><label for="supAgent">Agent</label><select id="supAgent" class="field" onchange="supervisorAgent=this.value;render()"><option value="">Semua Agent</option>${operational().map(a=>`<option value="${esc(a.email)}" ${supervisorAgent===a.email?'selected':''}>${esc(a.name)}</option>`).join('')}</select><label for="supDate">Tanggal</label><input id="supDate" type="date" class="field" value="${esc(supervisorDate)}" onchange="supervisorDate=this.value;render()"><label for="supRegion">Wilayah</label><select id="supRegion" class="field" onchange="dashboardRegion=this.value;render()"><option value="">Semua Wilayah</option>${[...new Set(state.customers.map(c=>c.region).filter(Boolean))].sort().map(r=>`<option ${dashboardRegion===r?'selected':''}>${esc(r)}</option>`).join('')}</select></div>`;let agentRows=operational().filter(a=>!supervisorAgent||a.email===supervisorAgent).map(a=>{let x=metrics(tasks.filter(t=>t.agent===a.email));return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${x.assigned}</td><td>${x.done}</td><td><div class="progress"><span style="width:${rate(x.done,x.assigned)}%"></span></div>${rate(x.done,x.assigned)}%</td></tr>`}).join('');let rows=pending.slice(0,15).map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.name||c.phone||c.id)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td><button class="secondary smallbtn" onclick="openSurvey('${esc(t.id)}','edit')">Tindak Lanjut</button></td></tr>`}).join('');return heading('OPERASIONAL / SUPERVISOR','Supervisor (Admin) Dashboard','Pantau aktivitas Agent dan tindak lanjut pelanggan.',`<button class="primary" onclick="openAssign()">＋ Assign Task</button>`)+filters+`<div class="cards">${card('Total Kontak',m.attempted,'Pernah dicoba')}${card('Survey Selesai',m.done,'Completed')}${card('Perlu Follow-up',pending.length,'Belum selesai')}${card('Tingkat Selesai',rate(m.done,m.assigned)+'%','Completed / assigned')}</div><div class="grid2"><section class="panel"><div class="panelhead"><h3>Aktivitas Agent</h3></div>${table(['Agent','Assigned','Selesai','Pencapaian'],agentRows)}</section><section class="panel"><div class="panelhead"><h3>Status Penugasan</h3></div>${statusDistribution(tasks)}</section></div><section class="panel"><div class="panelhead"><h3>Pelanggan Perlu Tindak Lanjut</h3><button class="ghost smallbtn" onclick="go('followups')">Lihat Semua</button></div>${table(['Pelanggan','Wilayah','Agent','Status','Aksi'],rows)}</section>`}
 function agentOverview(){let tasks=tasksFor(agentEmail),m=metrics(tasks),pending=tasks.filter(t=>t.status!=='Completed');let list=pending.slice(0,12).map(t=>{let c=customer(t.customerId);return `<article class="customeritem"><div><b>${esc(c.name||c.phone||c.id||'Pelanggan')}</b><div class="muted">${esc(c.region)} · ${esc(c.phone)}</div><div style="margin-top:6px">${stat(t.status)}</div></div><button class="primary smallbtn" onclick="openSurvey('${esc(t.id)}','edit')">Update</button></article>`}).join('');return heading('AGENT WORKSPACE','Halo, '+esc(state.currentUser?.name?.split(' ')[0]||'Agent'),'Berikut ringkasan tugas dan follow-up Anda.')+`<div class="cards agentcards">${card('Ditugaskan',m.assigned,'Total tugas')}${card('Selesai',m.done,'Survey tersimpan')}${card('Tertunda',m.assigned-m.done,'Perlu dikerjakan')}${card('Pencapaian',rate(m.done,m.assigned)+'%','Completion rate')}</div><section class="panel"><div class="panelhead"><h3>Pelanggan Ditugaskan</h3><button class="ghost smallbtn" onclick="go('tasks')">Semua Tugas</button></div>${list||'<div class="empty">Tidak ada tugas tertunda.</div>'}</section><section class="panel" style="margin-top:15px"><h3>Update Follow-up</h3><p class="muted">Pilih tombol Update pada pelanggan untuk membuka formulir survey dan menyimpan hasil aktivitas.</p><button class="secondary" onclick="go('followups')">Lihat Follow-up →</button></section>`}
 
@@ -432,78 +454,16 @@ function agentsPage() {
 
 function followupsPage(){let rows=(role==='agent'?tasksFor(agentEmail):state.tasks).filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','edit')">Update Survey</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
 function performancePage(){
-  // Hanya agent operasional, bukan supervisor atau management
-  const operationalAgents = state.agents.filter(
-    a => (a.role || '').toLowerCase() === 'agent'
-  );
-
-  // Task hanya milik agent operasional
-  const operationalEmails = operationalAgents.map(a => a.email);
-  const operationalTasks = state.tasks.filter(
-    t => operationalEmails.includes(t.agent)
-  );
-
-  let rows = operationalAgents.map(a => {
-    const agentTasks = tasksFor(a.email);
-    const m = metrics(agentTasks);
-    const pct = m.assigned
-      ? Math.round(m.done / m.assigned * 100)
-      : 0;
-    const contact = agentTasks.filter(
-      t => t.outcome === 'Reached'
-    ).length;
-    const cr = m.attempted
-      ? Math.round(contact / m.attempted * 100)
-      : 0;
-
-    return `<tr>
-      <td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td>
-      <td>${a.target}</td>
-      <td>${m.assigned}</td>
-      <td>${m.attempted}</td>
-      <td>${m.done}</td>
-      <td>${cr}%</td>
-      <td><b>${pct}%</b></td>
-      <td><div class="progress" style="width:85px"><span style="width:${pct}%"></span></div></td>
-    </tr>`;
-  }).join('');
-
-  const m = metrics(operationalTasks);
-
-  return heading(
-    'MANAGEMENT REPORT',
-    'Agent Performance',
-    'Ringkasan productivity dan kualitas aktivitas survey.'
-  ) + `
-  <div class="notice">
-    Performance hanya menampilkan agent operasional.
-  </div>
-  <div class="cards">
-    ${card('Total Agent', operationalAgents.length, 'Agent operasional aktif')}
-    ${card('Total Attempts', m.attempted, 'Pernah dicoba dihubungi')}
-    ${card('Completed Survey', m.done, 'Survey tersimpan')}
-    ${card('Overall Completion', m.assigned ? Math.round(m.done/m.assigned*100)+'%' : '0%', 'Completed / Assigned')}
-  </div>
-  <div class="panel">
-    <div class="panelhead">
-      <h3>Productivity by Agent</h3>
-      <button class="ghost smallbtn" onclick="exportCSV()">Export CSV</button>
-    </div>
-    ${table(['Agent / Region','Daily Target','Assigned','Attempted','Completed','Contact Rate','Achievement','Progress'],rows)}
-  </div>
-  <div class="grid2" style="margin-top:15px">
-    <div class="panel">
-      <h3 style="font-size:14px">Performance Notes</h3>
-      <p class="muted">Completion rate = completed survey ÷ assigned task.</p>
-      <p class="muted">Contact rate = reached ÷ attempted.</p>
-    </div>
-    <div class="panel">
-      <h3 style="font-size:14px">Data Governance</h3>
-      <p class="muted">Admin dan supervisor tetap memiliki akses sesuai peran, tetapi tidak dihitung sebagai agent operasional.</p>
-    </div>
-  </div>`;
+ const tasks=analyticsScopedTasks(),m=metrics(tasks),attempted=tasks.filter(t=>Number(t.attempts)>0).length,reached=tasks.filter(t=>t.outcome==='Reached').length,cs=cxCSATStats(tasks);
+ const agents=operational().filter(a=>!dashboardRegion||a.region===dashboardRegion).filter(a=>!analyticsAgent||a.email===analyticsAgent);
+ const rows=agents.map(a=>{const ts=tasks.filter(t=>t.agent===a.email),x=metrics(ts),at=ts.filter(t=>Number(t.attempts)>0).length,reach=ts.filter(t=>t.outcome==='Reached').length,c=cxCSATStats(ts);return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${x.assigned}</td><td>${x.done}</td><td>${at?rate(reach,at)+'%':'N/A'}</td><td>${c.valid?c.percentage.toFixed(1)+'%':'N/A'}</td><td>${c.valid}</td></tr>`}).join('');
+ return heading('MANAGEMENT REPORT','Agent Performance','Produktivitas dan kualitas survei per Agent',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)
+ +analyticsFilters(true)
+ +`<div class="analytics-kpis">${card('Assigned',m.assigned,'Total tugas')}${card('Attempted',attempted,'Pernah dicoba')}${card('Completed',m.done,'Survei selesai')}${card('Achievement',m.assigned?rate(m.done,m.assigned)+'%':'N/A','Completed / Assigned')}</div>`
+ +`<div class="analytics-grid"><section class="panel analytics-panel"><h3>Produktivitas Agent</h3>${analyticsProductivity(tasks,agents)}</section><section class="panel analytics-panel"><h3>Pencapaian Harian</h3>${analyticsTrend(tasks,'completion')}</section></div>`
+ +`<div class="analytics-grid equal"><section class="panel analytics-panel"><h3>Contactability per Agent</h3>${analyticsContactByAgent(tasks,agents)}</section><section class="panel analytics-panel"><h3>CSAT per Agent</h3>${analyticsAgentCSAT(tasks,agents)}</section></div>`
+ +`<section class="panel analytics-panel"><h3>Ringkasan Agent</h3>${table(['Agent','Assigned','Completed','Contactability','CSAT','Skor Valid'],rows)}</section>`;
 }
-
 function openModal(content) {
   const backdrop = document.getElementById('modalback');
 
@@ -1615,6 +1575,56 @@ function cxCSATChart(tasks){
 }
 function cxAnalyticsCharts(tasks){
   return `<div class="cx-chart-grid">${cxCountChart('Contact Outcome',tasks,'outcome',CONTACT_OUTCOMES)}${cxCountChart('Issue Category',tasks.filter(t=>t.outcome==='Reached'),'issue',ISSUE_CATEGORIES)}${cxCSATChart(tasks)}</div>`;
+}
+
+
+/* Executive Analytics, all visuals calculated from loaded Supabase records. */
+let analyticsStart='',analyticsEnd='',analyticsAgent='';
+function analyticsScopedTasks(){return scopedTasks().filter(t=>(!analyticsStart||t.date>=analyticsStart)&&(!analyticsEnd||t.date<=analyticsEnd)&&(!analyticsAgent||t.agent===analyticsAgent));}
+function analyticsFilters(withAgent){
+ const regions=[...new Set(state.customers.map(c=>c.region).filter(Boolean))].sort();
+ return `<div class="analytics-filters"><label for="anStart">Dari</label><input id="anStart" class="field" type="date" value="${esc(analyticsStart)}" onchange="analyticsStart=this.value;render()"><label for="anEnd">Sampai</label><input id="anEnd" class="field" type="date" value="${esc(analyticsEnd)}" onchange="analyticsEnd=this.value;render()"><label for="anRegion">Wilayah</label><select id="anRegion" class="field" onchange="dashboardRegion=this.value;render()"><option value="">Seluruh Sumatera</option>${regions.map(r=>`<option value="${esc(r)}" ${dashboardRegion===r?'selected':''}>${esc(r)}</option>`).join('')}</select>${withAgent?`<label for="anAgent">Agent</label><select id="anAgent" class="field" onchange="analyticsAgent=this.value;render()"><option value="">Semua Agent</option>${operational().filter(a=>!dashboardRegion||a.region===dashboardRegion).map(a=>`<option value="${esc(a.email)}" ${analyticsAgent===a.email?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`:''}<button class="ghost smallbtn" onclick="analyticsStart='';analyticsEnd='';dashboardRegion='';analyticsAgent='';render()">Reset</button></div>`;
+}
+function analyticsBars(tasks,field,categories){
+ const items=categories.map(label=>({label,n:tasks.filter(t=>t[field]===label).length})).sort((a,b)=>b.n-a.n),max=Math.max(1,...items.map(x=>x.n));
+ return items.map(x=>`<div class="analytics-bar-row"><span>${esc(x.label)}</span><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:${x.n/max*100}%"></div></div><b>${x.n}</b></div>`).join('')+`<p class="analytics-caption">${tasks.length} kontak Reached · jumlah per kategori</p>`;
+}
+function analyticsDonut(tasks){
+ const colors=['#20a463','#f56d50','#aeb7bf'],counts=CONTACT_OUTCOMES.map(x=>tasks.filter(t=>t.outcome===x).length),total=counts.reduce((a,b)=>a+b,0);
+ let from=0;const segments=counts.map((n,i)=>{const a=from;from+=total?n/total*100:0;return `${colors[i]} ${a}% ${from}%`});
+ const bg=total?`conic-gradient(${segments.join(',')})`:'#eef0f2';
+ return `<div class="analytics-donut-wrap"><div class="analytics-donut" style="background:${bg}"><div class="analytics-donut-hole"><strong>${total}</strong><small>Hasil kontak</small></div></div><div class="analytics-donut-list">${CONTACT_OUTCOMES.map((name,i)=>`<div><span><i style="display:inline-block;width:9px;height:9px;background:${colors[i]};margin-right:6px;border-radius:2px"></i>${esc(name)}</span><b>${counts[i]} (${total?rate(counts[i],total):0}%)</b></div>`).join('')}</div></div><p class="analytics-caption">Belum ada hasil kontak: ${tasks.length-total}</p>`;
+}
+function analyticsScores(tasks){
+ const valid=tasks.filter(t=>t.outcome==='Reached'&&Number.isInteger(Number(t.score))&&Number(t.score)>=1&&Number(t.score)<=5&&t.score!==''&&t.score!=null),counts=[1,2,3,4,5].map(i=>valid.filter(t=>Number(t.score)===i).length),max=Math.max(1,...counts);
+ return `<div class="analytics-score">${counts.map((n,i)=>`<div class="analytics-score-col"><b>${n}</b><span style="height:${Math.max(n?4:0,n/max*125)}px;background:${i>=3?'#22a66a':i===2?'#b6bdc5':'#f47761'}"></span><small>${i+1}</small></div>`).join('')}</div><p class="analytics-caption">${valid.length} skor valid, hanya Contact Outcome = Reached</p>`;
+}
+function analyticsTrend(tasks,mode){
+ const dates=[...new Set(tasks.map(t=>t.date).filter(Boolean))].sort().slice(-7);
+ if(!dates.length)return '<div class="analytics-empty">Belum ada data pada periode ini.</div>';
+ const series=dates.map(d=>{const ts=tasks.filter(t=>t.date===d),at=ts.filter(t=>Number(t.attempts)>0).length,re=ts.filter(t=>t.outcome==='Reached').length,cs=cxCSATStats(ts),done=ts.filter(t=>t.status==='Completed').length;return mode==='cx'?[cs.valid?cs.percentage:null,at?re/at*100:null]:[ts.length?done/ts.length*100:null];});
+ const colors=['#e4b900','#25272a'],w=600,h=235,left=42,right=15,top=15,bottom=38,plotW=w-left-right,plotH=h-top-bottom;
+ const x=i=>left+(dates.length===1?plotW/2:i*plotW/(dates.length-1)),y=v=>top+(100-v)*plotH/100;
+ const grid=[0,25,50,75,100].map(v=>`<line x1="${left}" y1="${y(v)}" x2="${w-right}" y2="${y(v)}" stroke="#e8ebed"/><text x="${left-7}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#69737a">${v}%</text>`).join('');
+ const paths=colors.slice(0,mode==='cx'?2:1).map((color,k)=>{let chunks=[],chunk=[];series.forEach((a,i)=>{if(a[k]===null){if(chunk.length)chunks.push(chunk);chunk=[];}else chunk.push([x(i),y(a[k])]);});if(chunk.length)chunks.push(chunk);return chunks.map(points=>`<polyline points="${points.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="white" stroke="${color}" stroke-width="2"/>`).join('')}`).join('');}).join('');
+ return `<svg class="analytics-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik tren ${mode==='cx'?'CSAT dan Contactability':'completion rate'}">${grid}${paths}${dates.map((d,i)=>`<text x="${x(i)}" y="${h-13}" text-anchor="middle" font-size="11" fill="#69737a">${esc(d.slice(5))}</text>`).join('')}</svg><div class="analytics-legend"><span><i style="background:#e4b900"></i>${mode==='cx'?'CSAT':'Completion rate'}</span>${mode==='cx'?'<span><i style="background:#25272a"></i>Contactability</span>':''}</div><p class="analytics-caption">Berdasarkan tanggal assignment. Titik tanpa skor valid tidak diplot.</p>`;
+}
+function analyticsProductivity(tasks,agents){
+ if(!agents.length)return '<div class="analytics-empty">Belum ada Agent.</div>';
+ return agents.slice(0,12).map(a=>{const ts=tasks.filter(t=>t.agent===a.email),done=ts.filter(t=>t.status==='Completed').length,max=Math.max(1,ts.length);return `<div style="margin:14px 0"><div class="cx-chart-label"><b>${esc(a.name)}</b><span>${done} / ${ts.length}</span></div><div class="analytics-stack"><span style="width:${ts.length/max*100}%;background:#25272a;position:relative"><span style="display:block;width:${ts.length?done/ts.length*100:0}%;height:100%;background:#ffd400"></span></span></div></div>`;}).join('')+'<div class="analytics-legend"><span><i style="background:#25272a"></i>Assigned</span><span><i style="background:#ffd400"></i>Completed</span></div>';
+}
+function analyticsContactByAgent(tasks,agents){
+ if(!agents.length)return '<div class="analytics-empty">Belum ada Agent.</div>';
+ return agents.slice(0,12).map(a=>{const ts=tasks.filter(t=>t.agent===a.email&&Number(t.attempts)>0),re=ts.filter(t=>t.outcome==='Reached').length,p=rate(re,ts.length);return `<div style="margin:13px 0"><div class="cx-chart-label"><b>${esc(a.name)}</b><span>${ts.length?p+'%':'N/A'} (${re}/${ts.length})</span></div><div class="analytics-stack"><span style="width:${p}%;background:#20a463"></span><span style="width:${ts.length?100-p:0}%;background:#f56d50"></span></div></div>`;}).join('')+'<div class="analytics-legend"><span><i style="background:#20a463"></i>Reached</span><span><i style="background:#f56d50"></i>Other attempted</span></div>';
+}
+function analyticsAgentCSAT(tasks,agents){
+ if(!agents.length)return '<div class="analytics-empty">Belum ada Agent.</div>';
+ return agents.slice(0,12).map(a=>{const c=cxCSATStats(tasks.filter(t=>t.agent===a.email));return `<div class="analytics-bar-row"><span>${esc(a.name)}</span><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:${c.percentage}%"></div></div><b>${c.valid?c.percentage.toFixed(0)+'%':'N/A'}</b></div>`;}).join('')+'<p class="analytics-caption">CSAT = skor 4–5 / skor valid 1–5, hanya Reached.</p>';
+}
+function analyticsRegionTable(tasks){
+ const regions=[...new Set(state.customers.map(c=>c.region).filter(Boolean))].filter(r=>!dashboardRegion||r===dashboardRegion).sort();
+ const rows=regions.map(r=>{const ts=tasks.filter(t=>customer(t.customerId).region===r),at=ts.filter(t=>Number(t.attempts)>0).length,re=ts.filter(t=>t.outcome==='Reached').length,c=cxCSATStats(ts);return `<tr><td><b>${esc(r)}</b></td><td>${ts.length}</td><td>${at?rate(re,at)+'%':'N/A'}</td><td>${c.valid?c.percentage.toFixed(1)+'%':'N/A'}</td><td>${c.valid}</td></tr>`;}).join('');
+ return table(['Wilayah','Assigned','Contactability','CSAT','Skor Valid'],rows);
 }
 
 if(window.hifiSupabase){initAuth().catch(e=>{console.error(e);document.getElementById('loginScreen').style.display='flex';document.getElementById('loginError').textContent='Login initialization failed: '+e.message;});}else{document.getElementById('loginScreen').style.display='flex';document.getElementById('loginError').textContent='Supabase config tidak ditemukan. Periksa supabase-config.js.';}
