@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hifi Air on Board Survey</title>
+<style>
+:root{--green:#087b52;--green2:#0b9b68;--ink:#172b24;--muted:#718078;--line:#e5ece8;--bg:#f4f7f5;--white:#fff;--amber:#b7791f;--red:#c24141;--blue:#2563a6;--shadow:0 8px 28px #173d2a0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:650}
+.primary{background:var(--green);color:#fff}.secondary{background:#eaf3ee;color:var(--green)}.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0f0;color:var(--red)}
+.top{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px}.logo{width:36px;height:36px;border-radius:11px;background:var(--green);color:white;display:grid;place-items:center;font-weight:900}
+.topright{display:flex;align-items:center;gap:12px}.pill{border-radius:20px;background:#e9f5ef;color:var(--green);font-size:11px;font-weight:750;padding:5px 9px}.avatar{width:34px;height:34px;border-radius:50%;background:#d8eee3;color:var(--green);display:grid;place-items:center;font-weight:800}
+.shell{display:grid;grid-template-columns:228px 1fr;min-height:calc(100vh - 66px)}aside{background:#fff;border-right:1px solid var(--line);padding:22px 14px}.navlabel{font-size:10px;letter-spacing:1.2px;color:#9aa69f;font-weight:800;padding:12px 12px 7px}.nav{width:100%;display:flex;gap:11px;align-items:center;text-align:left;background:transparent;color:#627168;margin:3px 0;padding:11px 12px}.nav.active{background:#eaf5ef;color:var(--green)}.nav .ico{width:18px;text-align:center}.sidefoot{position:sticky;top:calc(100vh - 145px);margin-top:42px;background:#f5f8f6;border-radius:12px;padding:13px;font-size:11px;color:var(--muted)}
+main{padding:27px 30px;max-width:1500px;width:100%;margin:auto}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--green);font-weight:800}.heading h1{font-size:25px;margin:4px 0 3px;letter-spacing:-.5px}.sub{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow)}.metriclabel{font-size:12px;color:var(--muted)}.metric{font-size:27px;font-weight:800;margin:8px 0 2px;letter-spacing:-.7px}.delta{font-size:11px;color:var(--green)}.grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:15px;margin-bottom:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panelhead h3{font-size:14px;margin:0}.muted{color:var(--muted)}.barrow{display:grid;grid-template-columns:92px 1fr 35px;gap:10px;align-items:center;margin:13px 0;font-size:12px}.track{height:9px;border-radius:10px;background:#edf2ef;overflow:hidden}.fill{height:100%;background:var(--green2);border-radius:10px}.legend{display:flex;gap:14px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green2);margin-right:5px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th{text-align:left;color:#849189;font-size:10px;text-transform:uppercase;letter-spacing:.7px;background:#fafcfb}th,td{padding:12px 10px;border-bottom:1px solid #edf1ee;font-size:12px}td{color:#33443b}tr:last-child td{border-bottom:0}.status{font-size:10px;font-weight:750;padding:5px 8px;border-radius:20px;display:inline-block;background:#eef2ef;color:#66746b}.s-assigned{background:#edf4ff;color:#3265a3}.s-completed,.s-reached{background:#e8f6ee;color:#16804e}.s-callback,.s-inprogress{background:#fff5e6;color:#a56b16}.s-noanswer{background:#fff0f0;color:#b43c3c}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.field{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:145px}.field:focus,textarea:focus{outline:2px solid #a5d9bf;border-color:#75b994}.grow{flex:1}.smallbtn{padding:7px 10px;font-size:11px}.progress{height:7px;background:#edf2ef;border-radius:9px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--green2)}
+.profile{display:flex;align-items:center;gap:9px}.profile .name{font-weight:700;font-size:12px}.profile .role{font-size:10px;color:var(--muted)}
+.notice{background:#fff8e8;border:1px solid #f1dfb6;color:#795719;padding:12px 14px;border-radius:11px;font-size:12px;margin-bottom:16px}
+.empty{text-align:center;color:var(--muted);padding:30px}.modalback{position:fixed;inset:0;background:#10251c80;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal{background:white;border-radius:16px;width:min(650px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0003}.modal h2{margin:0 0 4px;font-size:19px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.formgroup{display:flex;flex-direction:column;gap:5px}.formgroup.full{grid-column:1/-1}.formgroup label{font-size:11px;color:var(--muted);font-weight:700}.formgroup input,.formgroup select,.formgroup textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}.formgroup textarea{min-height:75px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.tabs{display:flex;gap:6px;margin-bottom:15px}.tab{background:#fff;border:1px solid var(--line);color:#68776e}.tab.active{background:#eaf5ef;color:var(--green);border-color:#cce6d7}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line);gap:5px}aside .navlabel,.sidefoot{display:none}.nav{width:auto;white-space:nowrap;margin:0;padding:9px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}main{padding:20px 15px}.top{padding:0 15px}}
+@media(max-width:520px){.cards{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:13px}.metric{font-size:23px}.heading{display:block}.heading .actions{margin-top:12px}.formgrid{grid-template-columns:1fr}.formgroup.full{grid-column:auto}.topright .pill{display:none}}
+/* FIX ADD AGENT MODAL */
+.modalback {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+#modalback > #modal {
+  display: block !important;
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(620px, calc(100vw - 40px)) !important;
+  min-height: 300px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #172b24;
+  border-radius: 16px;
+  padding: 28px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+#modal .formgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+#modal .formgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#modal .formgroup.full {
+  grid-column: 1 / -1;
+}
+
+#modal input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #d5ddd9;
+  border-radius: 8px;
+}
+
+#modal .modalfoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  #modal .formgrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* HiFi role dashboard visual refresh */
+:root{--green:#b18a00;--green2:#e2b900;--ink:#242526;--muted:#667078;--line:#e5e7eb;--bg:#f6f7f9;--amber:#a56b16;--shadow:0 5px 22px rgba(24,27,30,.045)}
+.primary{background:#ffd400;color:#171717}.primary:hover{background:#efc700}.secondary{background:#fff3b6;color:#34302a}.logo{background:#ffd400;color:#171717}.pill{background:#fff3bd;color:#4a3b00}.avatar{background:#fff0a1;color:#262626}
+aside{background:#202124;border-right:0;color:white}.nav{color:#d2d4d6}.nav:hover{background:#34363a;color:#fff}.nav.active{background:#ffd400;color:#1c1c1c}.navlabel{color:#a9aaae}.sidefoot{background:#303237;color:#d4d5d6}.eyebrow,.delta{color:#947000}.card,.panel{border-radius:16px}.card{border-top:3px solid #ffd400}.fill,.progress>span{background:#ffd400}.field:focus,textarea:focus{outline:2px solid #ffe066;border-color:#e7bf00}.top{box-shadow:0 1px 5px #00000008}.metric{font-size:29px}.heading h1{font-size:27px}.statusgrid{display:grid;gap:15px}.statusline{display:grid;grid-template-columns:110px 1fr 30px;gap:12px;align-items:center}.trendbars{height:185px;display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid #e5e7eb;padding:10px 5px}.trendcol{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.trendcol b{font-size:11px}.trendbar{background:linear-gradient(#ffd400,#fff1a0);width:min(100%,45px);border-radius:8px 8px 0 0}.trendcol small{font-size:10px;color:#687078}.customeritem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}.customeritem:last-child{border-bottom:0}.dashboardfilters label{font-size:12px;color:var(--muted);font-weight:700}.panel h3{margin-top:0}button:focus-visible,.nav:focus-visible{outline:3px solid #f2b600;outline-offset:2px}
+@media(max-width:900px){aside{background:#202124}.nav{color:#e5e5e5}.nav.active{color:#171717}}
+@media(max-width:600px){body[data-role="agent"] main{padding:18px 12px 94px}body[data-role="agent"] aside{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:5px 4px max(6px,env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001}body[data-role="agent"] aside .nav{color:#555;display:flex;flex-direction:column;gap:2px;font-size:10px;padding:8px 5px;min-width:0;flex:1;text-align:center;align-items:center}body[data-role="agent"] aside .nav.active{background:#ffd400;color:#161616}body[data-role="agent"] aside .nav .ico{font-size:20px}body[data-role="agent"] .top{background:#ffd400}body[data-role="agent"] .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.statusline{grid-template-columns:95px 1fr 25px}.dashboardfilters .field{min-width:0;max-width:100%}.topright{gap:6px}.topright button{padding:8px}.brand{font-size:13px}}
+
+/* CX Analytics */
+.cx-chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:0 0 18px}
+.cx-chart-panel{min-width:0}.cx-chart-row{margin:12px 0}.cx-chart-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:6px}
+.cx-chart-track{height:11px;background:#edf0f2;border-radius:10px;overflow:hidden}.cx-chart-fill{height:100%;border-radius:10px;background:#ffd400}
+.cx-chart-note{margin-top:14px;color:#667078;font-size:11px}.cx-csat-value{font-size:38px;font-weight:800;color:#9b7b00;margin:14px 0}
+@media(max-width:1050px){.cx-chart-grid{grid-template-columns:1fr}}
+
+/* Executive Analytics 2.0 */
+.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 18px}
+.analytics-kpis .card{border-top:0;border-left:4px solid #ffd400;min-width:0}
+.analytics-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.analytics-grid.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.analytics-panel{min-width:0;overflow:hidden}.analytics-panel h3{font-size:15px;margin:0 0 14px}
+.analytics-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#667078;margin-top:10px}.analytics-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.analytics-svg{width:100%;height:auto;display:block}.analytics-donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.analytics-donut{width:175px;height:175px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}.analytics-donut-hole{width:112px;height:112px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.analytics-donut-hole strong{font-size:24px}.analytics-donut-hole small{font-size:10px;color:#667078}.analytics-donut-list{flex:1;min-width:140px;font-size:12px}.analytics-donut-list div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee}
+.analytics-bar-row{display:grid;grid-template-columns:minmax(75px,120px) 1fr 45px;gap:9px;align-items:center;margin:12px 0;font-size:12px}.analytics-bar-track{height:13px;background:#eef0f2;border-radius:5px;overflow:hidden}.analytics-bar-fill{height:100%;background:#ffd400;border-radius:5px}.analytics-stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#eee}.analytics-stack>span{height:100%}.analytics-caption{font-size:11px;color:#667078;margin-top:10px}.analytics-score{display:flex;align-items:end;gap:12px;height:170px;border-bottom:1px solid #ddd}.analytics-score-col{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:end;height:100%;gap:5px}.analytics-score-col b{font-size:11px}.analytics-score-col span{display:block;border-radius:5px 5px 0 0;background:#ffd400}.analytics-score-col small{font-size:11px}.analytics-filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.analytics-filters label{font-size:12px;font-weight:700}.analytics-filters .field{min-width:130px}.analytics-empty{color:#667078;font-size:12px;padding:24px 0;text-align:center}
+@media(max-width:1050px){.analytics-grid,.analytics-grid.equal{grid-template-columns:1fr}}
+@media(max-width:650px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-filters .field{min-width:0;max-width:100%}.analytics-donut-wrap{justify-content:center}}
+</style></head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">H</div>
+    <div>
+      Hifi Air on Board Survey
+      <span style="color:#9b7b00">CX</span>
+      <span class="muted" style="font-weight:500">Monitoring</span>
+    </div>
+  </div>
+
+  <div class="topright">
+    <span class="pill" id="userRoleLabel">SUPERVISOR</span>
+    <div class="avatar" id="avatar">AS</div>
+    <button class="field" type="button" onclick="logoutUser()">
+      Logout
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+
+<aside>
+  <div class="navlabel" id="workspaceLabel">WORKSPACE</div>
+
+  <button class="nav active" id="navOverview" data-page="overview" onclick="go('overview')">
+    <span class="ico">▦</span> Overview
+  </button>
+
+  <button class="nav" id="navTasks" data-page="tasks" onclick="go('tasks')">
+    <span class="ico">☷</span> Daily Assignments
+  </button>
+
+  <button class="nav" id="navCustomers" data-page="customers" onclick="go('customers')">
+    <span class="ico">♙</span> Customer Database
+  </button>
+
+  <button class="nav" id="navAgents" data-page="agents" onclick="go('agents')">
+    <span class="ico">♧</span> User Management
+  </button>
+
+  <button class="nav" id="navFollowups" data-page="followups" onclick="go('followups')">
+    <span class="ico">↻</span> Follow-up
+  </button>
+
+  <div class="navlabel" id="reportingLabel">REPORTING</div>
+
+  <button class="nav" id="navPerformance" data-page="performance" onclick="go('performance')">
+    <span class="ico">▥</span> Agent Performance
+  </button>
+
+  <div class="sidefoot">
+    <b>Hifi Air on Board Survey</b><br>
+    Sumatera · Customer Experience
+  </div>
+</aside>
+
+<div id="loginScreen" style="
+display:none;
+position:fixed;
+inset:0;
+z-index:9999;
+background:#f6f7f9;
+align-items:center;
+justify-content:center;
+padding:20px;
+">
+  <div style="
+  background:white;
+  width:100%;
+  max-width:400px;
+  padding:32px;
+  border-radius:18px;
+  box-shadow:0 10px 40px rgba(0,0,0,.08);
+  ">
+    <div style="font-size:25px;font-weight:800;color:#9b7b00">
+      Hifi Air on Board Survey
+    </div>
+    <p style="color:#718078;margin-bottom:25px">
+      Monitoring System · Secure Login
+    </p>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email"
+        class="field" required
+        placeholder="Enter your company email"
+        style="width:100%;margin:8px 0 18px">
+
+      <label>Password</label>
+      <input id="loginPassword" type="password"
+        class="field" required
+        placeholder="Enter your password"
+        style="width:100%;margin:8px 0 20px">
+
+      <button type="submit" class="btn primary"
+        style="width:100%">
+        Sign In
+      </button>
+
+      <p id="loginError"
+        style="color:#d33;font-size:13px;margin-top:15px">
+      </p>
+    </form>
+  </div>
+</div>
+
+<main id="main"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="./supabase-config.js"></script>
+
+<script>
+const demoAgents=[
+ {id:'AG001',name:'Dara Agustina',email:'dara.demo@company.test',region:'Medan',target:35,status:'Active'},
+ {id:'AG002',name:'Rizky Pratama',email:'rizky.demo@company.test',region:'Palembang',target:35,status:'Active'},
+ {id:'AG003',name:'Nadia Putri',email:'nadia.demo@company.test',region:'Jambi',target:30,status:'Active'},
+ {id:'AG004',name:'Fajar Ramadhan',email:'fajar.demo@company.test',region:'Banda Aceh',target:30,status:'Active'}
+];
+const demoCustomers=[
+ {id:'HFA0001',phone:'080000000001',name:'Customer Demo 01',region:'Medan',product:'HiFi Air',service:'Active',priority:'High'},
+ {id:'HFA0002',phone:'080000000002',name:'Customer Demo 02',region:'Medan',product:'HiFi Air',service:'Active',priority:'Normal'},
+ {id:'HFA0003',phone:'080000000003',name:'Customer Demo 03',region:'Palembang',product:'HiFi Air',service:'Active',priority:'Normal'},
+ {id:'HFA0004',phone:'080000000004',name:'Customer Demo 04',region:'Jambi',product:'HiFi Air',service:'Active',priority:'High'},
+ {id:'HFA0005',phone:'080000000005',name:'Customer Demo 05',region:'Banda Aceh',product:'HiFi Air',service:'Suspended',priority:'Low'},
+ {id:'HFA0006',phone:'080000000006',name:'Customer Demo 06',region:'Medan',product:'HiFi Air',service:'Active',priority:'Normal'},
+ {id:'HFA0007',phone:'080000000007',name:'Customer Demo 07',region:'Palembang',product:'HiFi Air',service:'Active',priority:'Normal'},
+ {id:'HFA0008',phone:'080000000008',name:'Customer Demo 08',region:'Jambi',product:'HiFi Air',service:'Active',priority:'High'}
+];
+const demoTasks=[
+ {id:'TASK0001',customerId:'HFA0001',agent:'dara.demo@company.test',date:'2026-12-29',status:'Completed',attempts:1,outcome:'Reached',survey:'Satisfied',issue:'None',score:5,remarks:'Koneksi stabil, pelanggan puas.',callback:'',completed:'2026-12-29 09:20'},
+ {id:'TASK0002',customerId:'HFA0002',agent:'dara.demo@company.test',date:'2026-12-29',status:'Callback',attempts:2,outcome:'Reached',survey:'Callback',issue:'Billing',score:3,remarks:'Minta dihubungi setelah jam kerja.',callback:'2026-12-30',completed:''},
+ {id:'TASK0003',customerId:'HFA0006',agent:'dara.demo@company.test',date:'2026-12-29',status:'Assigned',attempts:0,outcome:'',survey:'',issue:'',score:'',remarks:'',callback:'',completed:''},
+ {id:'TASK0004',customerId:'HFA0003',agent:'rizky.demo@company.test',date:'2026-12-29',status:'Completed',attempts:1,outcome:'Reached',survey:'Satisfied',issue:'None',score:4,remarks:'Cukup baik.',callback:'',completed:'2026-12-29 10:10'},
+ {id:'TASK0005',customerId:'HFA0007',agent:'rizky.demo@company.test',date:'2026-12-29',status:'No Answer',attempts:2,outcome:'Not Reached',survey:'',issue:'',score:'',remarks:'Tidak diangkat.',callback:'',completed:''},
+ {id:'TASK0006',customerId:'HFA0004',agent:'nadia.demo@company.test',date:'2026-12-29',status:'Completed',attempts:1,outcome:'Reached',survey:'Neutral',issue:'Network',score:3,remarks:'Kadang lambat malam hari.',callback:'',completed:'2026-12-29 11:05'},
+ {id:'TASK0007',customerId:'HFA0005',agent:'fajar.demo@company.test',date:'2026-12-29',status:'Assigned',attempts:0,outcome:'',survey:'',issue:'',score:'',remarks:'',callback:'',completed:''},
+ {id:'TASK0008',customerId:'HFA0008',agent:'nadia.demo@company.test',date:'2026-12-29',status:'Completed',attempts:1,outcome:'Reached',survey:'Satisfied',issue:'None',score:5,remarks:'Layanan bagus.',callback:'',completed:'2026-12-29 13:15'}
+];
+let state={agents:[],customers:[],tasks:[],followups:[]},role='admin',page='overview',agentEmail='',filter='';
+function loadState(){try{let x=localStorage.getItem('hifiCXDemo');if(x)return JSON.parse(x)}catch(e){}return {agents:demoAgents,customers:demoCustomers,tasks:demoTasks,followups:[]}}
+function save(){localStorage.setItem('hifiCXDemo',JSON.stringify(state))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function customer(id){return state.customers.find(x=>x.id===id)||{}}
+function agent(email){return state.agents.find(x=>x.email===email)||{}}
+function stat(s){let cls={'Assigned':'s-assigned','In Progress':'s-inprogress','Completed':'s-completed','No Answer':'s-noanswer','Callback':'s-callback'}[s]||'';return `<span class="status ${cls}">${esc(s||'—')}</span>`}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+function tasksFor(email){return state.tasks.filter(t=>t.agent===email)}
+function metrics(tasks){return {assigned:tasks.length,done:tasks.filter(t=>t.status==='Completed').length,attempted:tasks.filter(t=>t.attempts>0).length,callback:tasks.filter(t=>t.status==='Callback').length,noanswer:tasks.filter(t=>t.status==='No Answer').length}}
+function card(label,value,note){return `<div class="card"><div class="metriclabel">${label}</div><div class="metric">${value}</div><div class="delta">${note||' '}</div></div>`}
+function heading(kicker,title,sub,actions=''){return `<div class="heading"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="actions">${actions}</div></div>`}
+function table(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}" class="empty">Belum ada data.</td></tr>`}</tbody></table></div>`}
+function updateNavigation(){
+  const visible = {
+    admin: ['overview','tasks','customers','agents','followups','performance'],
+    agent: ['overview','tasks','followups'],
+    management: ['overview','performance']
+  };
+
+  const allowed = visible[role] || [];
+
+  document.querySelectorAll('.nav').forEach(btn => {
+    btn.style.display = allowed.includes(btn.dataset.page) ? '' : 'none';
+  });
+
+  const workspace = document.getElementById('workspaceLabel');
+  const reporting = document.getElementById('reportingLabel');
+
+  if (workspace) {
+    workspace.style.display = allowed.some(p =>
+      ['overview','tasks','customers','agents','followups'].includes(p)
+    ) ? '' : 'none';
+  }
+
+  if (reporting) {
+    reporting.style.display = allowed.includes('performance') ? '' : 'none';
+  }
+}
+
+function go(p){
+  const allowed={admin:['overview','tasks','customers','agents','followups','performance'],management:['overview','performance'],agent:['overview','tasks','followups']};
+  if(!(allowed[role]||[]).includes(p)) return;
+  page = p;
+  render();
+}
+
+function render(){
+  updateNavigation();
+
+  let el = document.getElementById('main');
+
+  if (role === 'agent' && ['customers','agents','performance'].includes(page)) {
+    page = 'overview';
+  }
+
+  if (role === 'management' &&
+      ['customers','agents','tasks','followups'].includes(page)) {
+    page = 'overview';
+  }
+
+  document.querySelectorAll('.nav').forEach(n =>
+    n.classList.toggle('active', n.dataset.page === page)
+  );
+
+  if (page === 'overview') el.innerHTML = role==='management'?managementOverview():role==='agent'?agentOverview():supervisorOverview();
+  if (page === 'tasks') el.innerHTML = tasksPage();
+  if (page === 'customers') el.innerHTML = customersPage();
+  if (page === 'agents') el.innerHTML = agentsPage();
+  if (page === 'followups') el.innerHTML = followupsPage();
+  if (page === 'performance') el.innerHTML = performancePage();
+}
+function switchRole(r){role=r;document.getElementById('avatar').textContent=r==='agent'?'DA':r==='management'?'MG':'AD';page='overview';render()}
+
+function rate(n,d){return d?Math.round(n/d*100):0}
+function operational(){return state.agents.filter(a=>a.role==='agent')}
+function filteredOps(){return state.tasks.filter(t=>operational().some(a=>a.email===t.agent))}
+function scopeFilters(){return `<div class="toolbar"><label class="muted" for="scopeRegion">Wilayah</label><select id="scopeRegion" class="field" onchange="dashboardRegion=this.value;render()"><option value="">Seluruh Sumatera</option>${[...new Set(state.customers.map(c=>c.region).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}" ${dashboardRegion===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`}
+let dashboardRegion='',supervisorAgent='',supervisorDate='';
+function scopedTasks(){return filteredOps().filter(t=>!dashboardRegion||customer(t.customerId).region===dashboardRegion)}
+function regionSummary(tasks){let regions=[...new Set(state.customers.map(c=>c.region).filter(Boolean))].filter(r=>!dashboardRegion||r===dashboardRegion).sort();return regions.map(r=>{let rt=tasks.filter(t=>customer(t.customerId).region===r),m=metrics(rt),agents=new Set(rt.map(t=>t.agent).filter(Boolean)).size;return `<tr><td><b>${esc(r)}</b></td><td>${agents}</td><td>${state.customers.filter(c=>c.region===r).length}</td><td>${m.done} / ${m.assigned}</td><td>${rate(m.done,m.assigned)}%</td></tr>`}).join('')}
+function statusDistribution(tasks){let total=tasks.length;return `<div class="statusgrid">${['Completed','Assigned','In Progress','Callback','No Answer'].map((s,i)=>{let n=tasks.filter(t=>t.status===s).length;return `<div class="statusline"><span>${stat(s)}</span><div class="track"><div class="fill" style="width:${rate(n,total)}%;background:${['#1d9960','#5b83c5','#e7ac23','#f1ba36','#d76a6a'][i]}"></div></div><b>${n}</b></div>`}).join('')}</div>`}
+function trendChart(tasks){let days=[...new Set(tasks.map(t=>t.date).filter(Boolean))].sort().slice(-7);if(!days.length)return '<p class="empty">Belum ada aktivitas.</p>';let values=days.map(d=>tasks.filter(t=>t.date===d).length),max=Math.max(1,...values);return `<div class="trendbars">${days.map((d,i)=>`<div class="trendcol"><b>${values[i]}</b><div class="trendbar" style="height:${Math.max(6,values[i]/max*125)}px"></div><small>${esc(d.slice(5))}</small></div>`).join('')}</div><div class="muted" style="font-size:11px">Jumlah assignment berdasarkan tanggal penugasan</div>`}
+function managementOverview(){
+  const tasks=analyticsScopedTasks(),m=metrics(tasks),active=operational().filter(a=>a.status==='Active'&&(!dashboardRegion||a.region===dashboardRegion)).length;
+  const reached=tasks.filter(t=>t.outcome==='Reached').length, attempted=tasks.filter(t=>Number(t.attempts)>0).length,cs=cxCSATStats(tasks);
+  const customers=state.customers.filter(c=>!dashboardRegion||c.region===dashboardRegion).length;
+  return heading('MANAGEMENT / SUMATERA','Management Overview','Ringkasan CX Sumatera · data aktual dari survei',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)
+    +analyticsFilters(false)
+    +`<div class="analytics-kpis">${card('Pelanggan',customers,'Database pelanggan')}${card('Contactability',attempted?rate(reached,attempted)+'%':'N/A',`${reached} reached / ${attempted} attempted`)}${card('CSAT',cs.valid?cs.percentage.toFixed(1)+'%':'N/A',`${cs.satisfied} puas / ${cs.valid} skor valid`)}${card('Survei Selesai',m.done,'Completed')}</div>`
+    +`<div class="analytics-grid"><section class="panel analytics-panel"><h3>Tren CSAT & Contactability</h3>${analyticsTrend(tasks,'cx')}</section><section class="panel analytics-panel"><h3>Contact Outcome</h3>${analyticsDonut(tasks)}</section></div>`
+    +`<div class="analytics-grid equal"><section class="panel analytics-panel"><h3>Issue Category</h3>${analyticsBars(tasks.filter(t=>t.outcome==='Reached'),'issue',ISSUE_CATEGORIES)}</section><section class="panel analytics-panel"><h3>Distribusi Skor Kepuasan</h3>${analyticsScores(tasks)}</section></div>`
+    +`<section class="panel analytics-panel" style="margin-bottom:16px"><h3>Performa Wilayah</h3>${analyticsRegionTable(tasks)}</section>`;
+}
+function supervisorOverview(){let tasks=scopedTasks().filter(t=>(!supervisorAgent||t.agent===supervisorAgent)&&(!supervisorDate||t.date===supervisorDate)),m=metrics(tasks),pending=tasks.filter(t=>['Callback','No Answer','Assigned','In Progress'].includes(t.status));let filters=`<div class="toolbar dashboardfilters"><label for="supAgent">Agent</label><select id="supAgent" class="field" onchange="supervisorAgent=this.value;render()"><option value="">Semua Agent</option>${operational().map(a=>`<option value="${esc(a.email)}" ${supervisorAgent===a.email?'selected':''}>${esc(a.name)}</option>`).join('')}</select><label for="supDate">Tanggal</label><input id="supDate" type="date" class="field" value="${esc(supervisorDate)}" onchange="supervisorDate=this.value;render()"><label for="supRegion">Wilayah</label><select id="supRegion" class="field" onchange="dashboardRegion=this.value;render()"><option value="">Semua Wilayah</option>${[...new Set(state.customers.map(c=>c.region).filter(Boolean))].sort().map(r=>`<option ${dashboardRegion===r?'selected':''}>${esc(r)}</option>`).join('')}</select></div>`;let agentRows=operational().filter(a=>!supervisorAgent||a.email===supervisorAgent).map(a=>{let x=metrics(tasks.filter(t=>t.agent===a.email));return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${x.assigned}</td><td>${x.done}</td><td><div class="progress"><span style="width:${rate(x.done,x.assigned)}%"></span></div>${rate(x.done,x.assigned)}%</td></tr>`}).join('');let rows=pending.slice(0,15).map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.name||c.phone||c.id)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td><button class="secondary smallbtn" onclick="openSurvey('${esc(t.id)}','edit')">Tindak Lanjut</button></td></tr>`}).join('');return heading('OPERASIONAL / SUPERVISOR','Supervisor (Admin) Dashboard','Pantau aktivitas Agent dan tindak lanjut pelanggan.',`<button class="primary" onclick="openAssign()">＋ Assign Task</button>`)+filters+`<div class="cards">${card('Total Kontak',m.attempted,'Pernah dicoba')}${card('Survey Selesai',m.done,'Completed')}${card('Perlu Follow-up',pending.length,'Belum selesai')}${card('Tingkat Selesai',rate(m.done,m.assigned)+'%','Completed / assigned')}</div><div class="grid2"><section class="panel"><div class="panelhead"><h3>Aktivitas Agent</h3></div>${table(['Agent','Assigned','Selesai','Pencapaian'],agentRows)}</section><section class="panel"><div class="panelhead"><h3>Status Penugasan</h3></div>${statusDistribution(tasks)}</section></div><section class="panel"><div class="panelhead"><h3>Pelanggan Perlu Tindak Lanjut</h3><button class="ghost smallbtn" onclick="go('followups')">Lihat Semua</button></div>${table(['Pelanggan','Wilayah','Agent','Status','Aksi'],rows)}</section>`}
+function agentOverview(){let tasks=tasksFor(agentEmail),m=metrics(tasks),pending=tasks.filter(t=>t.status!=='Completed');let list=pending.slice(0,12).map(t=>{let c=customer(t.customerId);return `<article class="customeritem"><div><b>${esc(c.name||c.phone||c.id||'Pelanggan')}</b><div class="muted">${esc(c.region)} · ${esc(c.phone)}</div><div style="margin-top:6px">${stat(t.status)}</div></div><button class="primary smallbtn" onclick="openSurvey('${esc(t.id)}','edit')">Update</button></article>`}).join('');return heading('AGENT WORKSPACE','Halo, '+esc(state.currentUser?.name?.split(' ')[0]||'Agent'),'Berikut ringkasan tugas dan follow-up Anda.')+`<div class="cards agentcards">${card('Ditugaskan',m.assigned,'Total tugas')}${card('Selesai',m.done,'Survey tersimpan')}${card('Tertunda',m.assigned-m.done,'Perlu dikerjakan')}${card('Pencapaian',rate(m.done,m.assigned)+'%','Completion rate')}</div><section class="panel"><div class="panelhead"><h3>Pelanggan Ditugaskan</h3><button class="ghost smallbtn" onclick="go('tasks')">Semua Tugas</button></div>${list||'<div class="empty">Tidak ada tugas tertunda.</div>'}</section><section class="panel" style="margin-top:15px"><h3>Update Follow-up</h3><p class="muted">Pilih tombol Update pada pelanggan untuk membuka formulir survey dan menyimpan hasil aktivitas.</p><button class="secondary" onclick="go('followups')">Lihat Follow-up →</button></section>`}
+
+function overview(){let m=metrics(state.tasks),rate=m.assigned?Math.round(m.done/m.assigned*100):0;let rows=state.agents.map(a=>{let x=metrics(tasksFor(a.email));let pct=x.assigned?Math.round(x.done/x.assigned*100):0;return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${x.assigned}</td><td>${x.done}</td><td><div class="progress"><span style="width:${pct}%"></span></div><small>${pct}%</small></td><td>${stat(a.status)}</td></tr>`}).join('');
+ return heading(
+  'CX SUMATERA / OVERVIEW',
+  'Hifi Air on Board Survey Overview',
+  'Monitoring aktivitas survey pelanggan dan produktivitas agent.',
+  role === 'admin'
+    ? `<button class="primary" onclick="openAssign()">＋ Assign Task</button><button class="ghost" onclick="exportCSV()">Export CSV</button>`
+    : `<button class="ghost" onclick="exportCSV()">Export CSV</button>`
+)
+ +`<div class="notice">Data dashboard mengikuti hasil pemuatan Supabase. Pastikan kebijakan RLS sesuai hak akses pengguna.</div><div class="cards">${card('Total Customers',state.customers.length,'Master database demo')}${card('Assigned Tasks',m.assigned,'Total task pada demo')}${card('Completed Survey',m.done,rate+'% completion rate')}${card('Pending / Follow-up',m.assigned-m.done,'Termasuk callback & belum dikerjakan')}</div><div class="grid2"><div class="panel"><div class="panelhead"><h3>Agent Productivity</h3><span class="muted">Completion rate</span></div>${state.agents.map(a=>{let x=metrics(tasksFor(a.email)),p=x.assigned?Math.round(x.done/x.assigned*100):0;return `<div class="barrow"><b>${esc(a.name.split(' ')[0])}</b><div class="track"><div class="fill" style="width:${p}%"></div></div><b>${p}%</b></div>`}).join('')}</div><div class="panel"><div class="panelhead"><h3>Task Status</h3><span class="muted">All assignments</span></div>${['Completed','Assigned','Callback','No Answer'].map(s=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf1ee"><span>${stat(s)}</span><b>${state.tasks.filter(t=>t.status===s).length}</b></div>`).join('')}</div></div><div class="panel"><div class="panelhead"><h3>Agent Summary</h3><span class="muted">All regions</span></div>${table(['Agent','Assigned','Completed','Achievement','Status'],rows)}</div>`}
+function tasksPage(){let list=role==='agent'?tasksFor(agentEmail):state.tasks;let q=filter.toLowerCase();list=list.filter(t=>{let c=customer(t.customerId);return (c.phone||'').includes(q)||(c.region||'').toLowerCase().includes(q)||(agent(t.agent).name||'').toLowerCase().includes(q)});let m=metrics(role==='agent'?tasksFor(agentEmail):state.tasks);
+ let rows=list.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','${['Completed','Callback','No Answer'].includes(t.status)?'view':'edit'}')">${['Completed','Callback','No Answer'].includes(t.status)?'View Survey':'Open Survey'}</button></td></tr>`}).join('');
+ return heading(role==='agent'?'AGENT WORKSPACE':'CX OPERATIONS','Daily Assignments',role==='agent'?'Daftar pelanggan yang ditugaskan kepada Anda.':'Kelola distribusi tugas survey harian.',role==='agent'?'':`<button class="primary" onclick="openAssign()">＋ Assign Task</button>`)
+ +`<div class="cards">${card('Assigned',m.assigned,'Task pada daftar')}${card('Completed',m.done,'Survey selesai')}${card('Callback',m.callback,'Perlu dihubungi ulang')}${card('No Answer',m.noanswer,'Tidak berhasil dihubungi')}</div><div class="panel"><div class="toolbar"><input class="field grow" placeholder="Cari nomor, region, agent..." value="${esc(filter)}" oninput="filter=this.value;render()"><select class="field" onchange="filterStatus(this.value)"><option value="">All status</option>${['Assigned','In Progress','Completed','No Answer','Callback'].map(s=>`<option>${s}</option>`).join('')}</select></div>${table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}</div>`}
+function filterStatus(v){let all=state.tasks;let list=role==='agent'?tasksFor(agentEmail):all;let filtered=list.filter(t=>!v||t.status===v);let rows=filtered.map(t=>{let c=customer(t.customerId),a=agent(t.agent);return `<tr><td><b>${esc(c.phone)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.region)}</td><td>${esc(a.name)}</td><td>${esc(t.date)}</td><td>${stat(t.status)}</td><td>${t.attempts}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}')">Open Survey</button></td></tr>`}).join('');let tb=document.querySelector('#main .tablewrap');if(tb)tb.innerHTML=table(['Customer / ID','Region','Agent','Date','Status','Attempts','Action'],rows)}
+
+function customersPage(){
+  let rows=state.customers.map(c=>`<tr>
+<td><b>${esc(c.id)}</b></td>
+<td>${esc(c.phone)}</td>
+<td>${esc(c.alternate_phone || '-')}</td>
+<td>${esc(c.name)}</td>
+<td>${esc(c.region)}</td>
+<td>${esc(c.product)}</td>
+<td>${stat(c.service)}</td>
+<td>${esc(c.priority)}</td>
+</tr>`).join('');
+
+  return heading(
+    'MASTER DATA',
+    'Customer Database',
+    'Kelola master pelanggan dan upload data pelanggan melalui Excel.',
+    `<button class="primary" onclick="openCustomer()">＋ Add Customer</button>
+     <button class="ghost" onclick="document.getElementById('excelfile').click()">＋ Upload Excel</button>
+     <input hidden type="file" id="excelfile" accept=".xlsx,.xls" onchange="previewExcel(event)">`
+  )+
+  `<div class="notice">Format Excel: MSISDN, AREA, NAMA, NO ALTERNATIF. Data baru akan ditambahkan tanpa menghapus data pelanggan sebelumnya.</div>
+   <div class="panel">
+     <div class="toolbar">
+       <input class="field grow" placeholder="Cari customer..." oninput="filter=this.value;renderCustomerFilter()">
+     </div>
+     ${table(['Customer ID','Phone','No Alternatif','Customer Name','Region','Product','Service','Priority'],rows)}
+   </div>`;
+  }
+  
+
+function renderCustomerFilter(){const q=(filter||'').toLowerCase();document.querySelectorAll('#main tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(q));}
+function agentsPage() {
+  let rows = state.agents.map(a => {
+    let m = metrics(tasksFor(a.email));
+    let isActive = a.status === 'Active';
+
+    const roleLabels = {
+      supervisor: 'Admin',
+      management: 'Management',
+      agent: 'Agent'
+    };
+
+    return `<tr>
+      <td><b>${esc(a.id)}</b></td>
+      <td>${esc(a.name)}</td>
+      <td>${esc(a.email)}</td>
+      <td>${esc(a.region)}</td>
+      <td>${roleLabels[a.role] || esc(a.role || '-')}</td>
+      <td>${a.role === 'agent' ? a.target : '-'}</td>
+      <td>${stat(a.status)}</td>
+      <td>${a.role === 'agent' ? m.done + '/' + m.assigned : '-'}</td>
+      <td>
+        <button class="ghost" onclick="openEditAgent('${esc(a.id)}')">
+          Edit
+        </button>
+        <button class="${isActive ? 'ghost' : 'primary'}"
+          onclick="setAgentStatus('${esc(a.id)}','${isActive ? 'Inactive' : 'Active'}')">
+          ${isActive ? 'Nonaktifkan' : 'Aktifkan'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return heading(
+    'USER ADMINISTRATION',
+    'User Management',
+    'Kelola akun Admin, Management, dan Agent dalam satu halaman.',
+    `<button class="primary" onclick="openAgent()">＋ Add User</button>`
+  ) +
+  `<div class="panel">
+    ${table(
+      ['User ID','Name','Company Email','Region','Role','Daily Target','Status','Completed / Assigned','Action'],
+      rows
+    )}
+  </div>`;
+}
+
+
+function followupsPage(){let rows=(role==='agent'?tasksFor(agentEmail):state.tasks).filter(t=>t.status==='Callback'||t.status==='No Answer').map(t=>{let c=customer(t.customerId);return `<tr><td>${esc(c.phone)}</td><td>${esc(c.region)}</td><td>${esc(agent(t.agent).name)}</td><td>${stat(t.status)}</td><td>${esc(t.callback||'Belum dijadwalkan')}</td><td><button class="secondary smallbtn" onclick="openSurvey('${t.id}','edit')">Update Survey</button></td></tr>`}).join('');return heading('CUSTOMER RECOVERY','Follow-up Management','Pantau pelanggan callback dan kontak yang belum berhasil.')+`<div class="panel">${table(['Customer','Region','Agent','Status','Callback Date','Action'],rows)}</div>`}
+function performancePage(){
+ const tasks=analyticsScopedTasks(),m=metrics(tasks),attempted=tasks.filter(t=>Number(t.attempts)>0).length,reached=tasks.filter(t=>t.outcome==='Reached').length,cs=cxCSATStats(tasks);
+ const agents=operational().filter(a=>!dashboardRegion||a.region===dashboardRegion).filter(a=>!analyticsAgent||a.email===analyticsAgent);
+ const rows=agents.map(a=>{const ts=tasks.filter(t=>t.agent===a.email),x=metrics(ts),at=ts.filter(t=>Number(t.attempts)>0).length,reach=ts.filter(t=>t.outcome==='Reached').length,c=cxCSATStats(ts);return `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.region)}</div></td><td>${x.assigned}</td><td>${x.done}</td><td>${at?rate(reach,at)+'%':'N/A'}</td><td>${c.valid?c.percentage.toFixed(1)+'%':'N/A'}</td><td>${c.valid}</td></tr>`}).join('');
+ return heading('MANAGEMENT REPORT','Agent Performance','Produktivitas dan kualitas survei per Agent',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`)
+ +analyticsFilters(true)
+ +`<div class="analytics-kpis">${card('Assigned',m.assigned,'Total tugas')}${card('Attempted',attempted,'Pernah dicoba')}${card('Completed',m.done,'Survei selesai')}${card('Achievement',m.assigned?rate(m.done,m.assigned)+'%':'N/A','Completed / Assigned')}</div>`
+ +`<div class="analytics-grid"><section class="panel analytics-panel"><h3>Produktivitas Agent</h3>${analyticsProductivity(tasks,agents)}</section><section class="panel analytics-panel"><h3>Pencapaian Harian</h3>${analyticsTrend(tasks,'completion')}</section></div>`
+ +`<div class="analytics-grid equal"><section class="panel analytics-panel"><h3>Contactability per Agent</h3>${analyticsContactByAgent(tasks,agents)}</section><section class="panel analytics-panel"><h3>CSAT per Agent</h3>${analyticsAgentCSAT(tasks,agents)}</section></div>`
+ +`<section class="panel analytics-panel"><h3>Ringkasan Agent</h3>${table(['Agent','Assigned','Completed','Contactability','CSAT','Skor Valid'],rows)}</section>`;
+}
+function openModal(content) {
+  const backdrop = document.getElementById('modalback');
+
+  backdrop.innerHTML = `
+    <div id="modal" style="
+      background: white;
+      color: #172b24;
+      width: min(620px, 90vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 16px;
+      box-sizing: border-box;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 100000;
+    ">
+      ${content}
+    </div>
+  `;
+
+  backdrop.style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modalback').style.display = 'none';
+}
+
+
+window.openSurvey = function(id, mode = 'edit') {
+  let t = state.tasks.find(x => x.id === id);
+
+  if (!t) {
+    alert('Assignment tidak ditemukan.');
+    return;
+  }
+
+  if(role==='agent' && t.agent!==agentEmail){alert('Akses ditolak.');return;}
+  const isView = mode === 'view';
+  let c = customer(t.customerId);
+
+  openModal(`
+    <h2>${isView ? 'View Customer Survey' : 'Update Customer Survey'}</h2>
+    <div class="sub">${esc(c.phone)} · ${esc(c.region)} · ${esc(t.id)}</div>
+
+    <form ${isView ? 'onsubmit="return false"' : `onsubmit="saveSurvey(event,'${id}')"`}>
+      <div class="formgrid">
+
+        <div class="formgroup">
+          <label>Customer Phone</label>
+          <input value="${esc(c.phone)}" disabled>
+        </div>
+
+        <div class="formgroup">
+          <label>Assigned Agent</label>
+          <input value="${esc(agent(t.agent).name)}" disabled>
+        </div>
+
+        <div class="formgroup">
+          <label>Contact Outcome</label>
+          <select name="outcome" ${isView ? 'disabled' : ''}>
+            <option value="" ${!t.outcome?'selected':''}>Select outcome</option><option ${t.outcome==='Reached'?'selected':''}>Reached</option>
+            <option ${t.outcome==='Not Reached'?'selected':''}>Not Reached</option>
+            <option ${t.outcome==='Wrong Number'?'selected':''}>Wrong Number</option>
+          </select>
+        </div>
+
+        <div class="formgroup">
+          <label>Survey Result</label>
+          <select name="survey" ${isView ? 'disabled' : ''}>
+            <option value="">Select result</option>
+            ${['Satisfied','Neutral','Dissatisfied','Callback'].map(x =>
+              `<option ${t.survey===x?'selected':''}>${x}</option>`
+            ).join('')}
+          </select>
+        </div>
+
+        <div class="formgroup">
+          <label>Issue Category</label>
+          <select name="issue" ${isView ? 'disabled' : ''}>
+            ${['None','Network','Device','Billing','Installation','Application','Other'].map(x =>
+              `<option ${t.issue===x?'selected':''}>${x}</option>`
+            ).join('')}
+          </select>
+        </div>
+
+        <div class="formgroup">
+          <label>Satisfaction Score (1–5)</label>
+          <select name="score" ${isView ? 'disabled' : ''}>
+            <option value="">Not rated</option>
+            ${[1,2,3,4,5].map(x =>
+              `<option ${t.score==x?'selected':''}>${x}</option>`
+            ).join('')}
+          </select>
+        </div>
+
+        <div class="formgroup">
+          <label>Callback Date</label>
+          <input type="date" name="callback"
+            value="${esc(t.callback||'')}" ${isView ? 'disabled' : ''}>
+        </div>
+
+        <div class="formgroup">
+          <label>Call Attempts</label>
+          <input type="number" name="attempts" min="0"
+            value="${t.attempts||0}" ${isView ? 'disabled' : ''}>
+        </div>
+
+        <div class="formgroup full">
+          <label>Customer Feedback / Remarks</label>
+          <textarea name="remarks" ${isView ? 'disabled' : ''}>${esc(t.remarks||'')}</textarea>
+        </div>
+
+      </div>
+
+      <div class="modalfoot">
+        <button type="button" class="ghost" onclick="closeModal()">Close</button>
+        ${isView ? '' : '<button type="submit" class="primary">Save Survey</button>'}
+      </div>
+    </form>
+  `);
+};
+
+
+async function saveSurvey(e, id) {
+  e.preventDefault();
+
+  const f = new FormData(e.target);
+  const t = state.tasks.find(x => x.id === id);
+
+  if (!t || (role==='agent' && t.agent!==agentEmail) || role==='management') {
+    alert('Assignment tidak tersedia untuk akun ini.');
+    return;
+  }
+
+  const outcome = f.get('outcome');
+  const survey = f.get('survey');
+  const issue = f.get('issue');
+  const score = f.get('score');
+  const callback = f.get('callback');
+  const attempts = Number(f.get('attempts') || 0);
+  const remarks = f.get('remarks');
+
+  const status =
+    outcome === 'Wrong Number' ? 'Completed' :
+    outcome === 'Not Reached' ? 'No Answer' :
+    survey === 'Callback' ? 'Callback' :
+    survey ? 'Completed' : 'In Progress';
+
+  const button = e.target.querySelector('button.primary');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const db = window.hifiSupabase;
+
+    // Simpan atau update survey yang sudah ada
+    const { data: existingSurvey, error: findError } = await db
+      .from('surveys')
+      .select('id')
+      .eq('assignment_id', id)
+      .maybeSingle();
+
+    if (findError) throw findError;
+
+    const surveyData = {
+      assignment_id: id,
+      contact_outcome: outcome,
+      survey_result: survey || null,
+      issue_category: issue || null,
+      satisfaction_score: score ? Number(score) : null,
+      remarks: remarks || null,
+      completed_at: status === 'Completed'
+        ? new Date().toISOString()
+        : null
+    };
+
+    const surveyQuery = existingSurvey
+      ? db.from('surveys').update(surveyData).eq('id', existingSurvey.id)
+      : db.from('surveys').insert(surveyData);
+
+    const { error: surveyError } = await surveyQuery;
+    if (surveyError) throw surveyError;
+
+    // Update assignment
+    const { error: assignmentError } = await db
+      .from('assignments')
+      .update({
+        status: status,
+        attempts: attempts
+      })
+      .eq('id', id);
+
+    if (assignmentError) throw assignmentError;
+
+    // Update atau buat Follow-up
+    const { data: existingFollowup, error: followupFindError } = await db
+      .from('followups')
+      .select('id')
+      .eq('assignment_id', id)
+      .maybeSingle();
+
+    if (followupFindError) throw followupFindError;
+
+    if (existingFollowup) {
+      const followupUpdate = status === 'Completed'
+        ? {
+            status: 'Completed',
+            notes: remarks || null
+          }
+        : {
+            callback_date: callback || null,
+            status: 'Pending',
+            notes: remarks || null
+          };
+
+      const { error: followupError } = await db
+        .from('followups')
+        .update(followupUpdate)
+        .eq('id', existingFollowup.id);
+
+      if (followupError) throw followupError;
+
+    } else if (status === 'Callback' && callback) {
+      const { error: followupError } = await db
+        .from('followups')
+        .insert({
+          assignment_id: id,
+          callback_date: callback,
+          status: 'Pending',
+          notes: remarks || null
+        });
+
+      if (followupError) throw followupError;
+    }
+
+    await window.loadAssignmentsFromDatabase();
+
+    closeModal();
+    render();
+
+    alert('Survey berhasil disimpan ke database.');
+
+  } catch (error) {
+    console.error('SAVE SURVEY ERROR:', error);
+    alert('Gagal menyimpan survey: ' + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save Survey';
+  }
+}
+function openAssign(){
+  if (role !== 'admin') {
+    alert('Akses ditolak. Hanya Admin yang dapat membuat assignment.');
+    return;
+  }
+
+  openModal(`<h2>Assign Daily Survey</h2><div class="sub">Buat tugas baru untuk agent.</div><form onsubmit="saveAssign(event)"><div class="formgrid"><div class="formgroup"><label>Customer</label><select name="customer" required>${state.customers.map(c=>`<option value="${c.id}">${esc(c.phone)} · ${esc(c.region)}</option>`).join('')}</select></div><div class="formgroup"><label>Agent</label><select name="agent" required>${state.agents.filter(a=>a.role==='agent' && a.status==='Active').map(a=>`<option value="${esc(a.email)}">${esc(a.name)}</option>`).join('')}</select></div><div class="formgroup"><label>Assignment Date</label><input type="date" name="date" value="${dateToday()}" required></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Create Assignment</button></div></form>`);
+}
+  
+  async function saveAssign(e) {
+  e.preventDefault();
+
+  // Pengamanan: hanya Admin yang boleh membuat assignment
+  if (role !== 'admin') {
+    alert('Akses ditolak. Hanya Admin yang dapat membuat assignment.');
+    closeModal();
+    return;
+  }
+
+  const form = new FormData(e.target);
+  const customerId = form.get('customer');
+  const agentEmailValue = form.get('agent');
+  const assignmentDate = form.get('date');
+
+  const selectedCustomer = state.customers.find(
+    c => c.id === customerId
+  );
+
+  const selectedAgent = state.agents.find(
+    a => a.email === agentEmailValue
+  );
+
+  if (!selectedCustomer || !selectedCustomer.dbId) {
+    alert('Data pelanggan tidak ditemukan di database.');
+    return;
+  }
+
+  if (!selectedAgent) {
+    alert('Data Agent tidak ditemukan.');
+    return;
+  }
+
+  const button = e.target.querySelector('button.primary');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const { error } = await window.hifiSupabase
+      .from('assignments')
+      .insert({
+        customer_id: selectedCustomer.dbId,
+        agent_id: selectedAgent.id,
+        assignment_date: assignmentDate,
+        status: 'Assigned',
+        attempts: 0,
+        assignment_source: 'manual'
+      });
+
+    if (error) throw error;
+
+    await loadAssignmentsFromDatabase();
+
+    closeModal();
+    render();
+
+    alert('Assignment berhasil disimpan ke database.');
+
+  } catch (error) {
+    console.error('SAVE ASSIGNMENT ERROR:', error);
+    alert('Gagal menyimpan assignment: ' + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Create Assignment';
+  }
+}
+function openCustomer(){openModal(`<h2>Add Customer</h2><form onsubmit="saveCustomer(event)"><div class="formgrid"><div class="formgroup"><label>Customer ID</label><input name="id" required placeholder="HFA0009"></div><div class="formgroup"><label>Phone Number (dummy)</label><input name="phone" required placeholder="080000000009"></div><div class="formgroup"><label>Customer Name</label><input name="name" placeholder="Customer Demo"></div><div class="formgroup"><label>Region</label><input name="region" required placeholder="Medan"></div><div class="formgroup"><label>Product</label><input name="product" value="HiFi Air"></div><div class="formgroup"><label>Service Status</label><select name="service"><option>Active</option><option>Suspended</option><option>Terminated</option></select></div></div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Cancel</button><button class="primary">Save Customer</button></div></form>`)}
+function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);state.customers.push({id:f.get('id'),phone:f.get('phone'),name:f.get('name'),region:f.get('region'),product:f.get('product'),service:f.get('service'),priority:'Normal'});save();closeModal();render()}
+
+function openAgent() {
+  if(role!=='admin')return alert('Akses ditolak.');
+  openModal(`
+    <h2>Add New User</h2>
+    <form onsubmit="saveAgent(event)">
+      <div class="formgrid">
+
+        <div class="formgroup">
+          <label>Full Name</label>
+          <input name="name" required placeholder="Nama lengkap user">
+        </div>
+
+        <div class="formgroup">
+          <label>Company Email</label>
+          <input type="email" name="email" required placeholder="user@ioh.co.id">
+        </div>
+
+        <div class="formgroup full">
+          <label>Initial Password</label>
+          <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter">
+        </div>
+
+        <div class="formgroup">
+          <label>Region</label>
+          <input name="region" required placeholder="Contoh: Medan">
+        </div>
+
+        <div class="formgroup">
+          <label>User Role</label>
+          <select name="role" required>
+            <option value="agent">Agent</option>
+            <option value="management">Management</option>
+            <option value="supervisor">Admin</option>
+          </select>
+        </div>
+
+        <div class="formgroup">
+          <label>Daily Target</label>
+          <input type="number" name="target" value="30" min="1" max="500" required>
+        </div>
+
+      </div>
+
+      <div class="modalfoot">
+        <button type="button" class="ghost" onclick="closeModal()">Cancel</button>
+        <button class="primary" type="submit">Create User Account</button>
+      </div>
+    </form>
+  `);
+}
+
+
+async function saveAgent(e) {
+  e.preventDefault();
+
+  const form = new FormData(e.target);
+  const button = e.target.querySelector('button[type="submit"]');
+
+  const name = String(form.get('name') || '').trim();
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  const password = String(form.get('password') || '');
+  const region = String(form.get('region') || '').trim();
+  const role = String(form.get('role') || 'agent');
+  const dailyTarget = Number(form.get('target'));
+
+  if (
+    !name ||
+    !email ||
+    !password ||
+    !region ||
+    !['agent', 'management', 'supervisor'].includes(role) ||
+    password.length < 8 ||
+    !Number.isInteger(dailyTarget) ||
+    dailyTarget < 1 ||
+    dailyTarget > 500
+  ) {
+    alert('Periksa kembali data User. Password minimal 8 karakter dan target 1–500.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Creating Account...';
+
+  try {
+    const { data, error } =
+      await window.hifiSupabase.functions.invoke('create-agent', {
+        body: {
+          name,
+          email,
+          password,
+          region,
+          role,
+          daily_target: dailyTarget
+        }
+      });
+
+    if (error) {
+      throw new Error(error.message || 'Function request failed');
+    }
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || 'User creation failed');
+    }
+
+    alert('User berhasil dibuat!\nEmail: ' + email);
+
+    closeModal();
+
+    const { data: agents, error: loadError } =
+      await window.hifiSupabase
+        .from('agents')
+        .select('*');
+
+    if (loadError) {
+      throw loadError;
+    }
+
+    if (agents) {
+      state.agents = agents.map(a => ({
+        id: a.id,
+        name: a.name || '',
+        email: a.email || '',
+        region: a.region || '',
+        role: a.role || '',
+        target: a.daily_target || 0,
+        status: a.status || ''
+      }));
+
+      save();
+    }
+
+    render();
+
+  } catch (err) {
+    alert('Gagal membuat User: ' + err.message);
+    console.error('CREATE USER ERROR:', err);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Create User Account';
+  }
+}
+
+
+function openEditAgent(agentId) {
+  if(role!=='admin')return alert('Akses ditolak.');
+  const a = state.agents.find(x => x.id === agentId);
+  if (!a) return alert('User tidak ditemukan.');
+
+  const currentRole = a.role || 'agent';
+
+  openModal(`
+    <h2>Edit User</h2>
+    <form onsubmit="saveEditedAgent(event)">
+      <input type="hidden" name="agent_id" value="${esc(a.id)}">
+      <input type="hidden" name="status" value="${esc(a.status)}">
+
+      <div class="formgrid">
+        <div class="formgroup">
+          <label>Full Name</label>
+          <input name="name" value="${esc(a.name)}" required>
+        </div>
+
+        <div class="formgroup">
+          <label>Company Email / Login</label>
+          <input type="email" name="email" value="${esc(a.email)}" required>
+        </div>
+
+        <div class="formgroup">
+          <label>Region</label>
+          <input name="region" value="${esc(a.region)}" required>
+        </div>
+
+        <div class="formgroup">
+          <label>User Role</label>
+          <select name="role" required>
+            <option value="agent" ${currentRole === 'agent' ? 'selected' : ''}>Agent</option>
+            <option value="management" ${currentRole === 'management' ? 'selected' : ''}>Management</option>
+            <option value="supervisor" ${currentRole === 'supervisor' ? 'selected' : ''}>Admin</option>
+          </select>
+        </div>
+
+        <div class="formgroup">
+          <label>Daily Target</label>
+          <input type="number" name="target"
+            value="${Number(a.target || 0)}"
+            min="0" max="500" required>
+        </div>
+      </div>
+
+      <div class="modalfoot">
+        <button type="button" class="ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="primary">Save Changes</button>
+      </div>
+    </form>
+  `);
+}
+
+
+
+async function saveEditedAgent(e) {
+  e.preventDefault();
+
+  const form = new FormData(e.target);
+  const button = e.target.querySelector('button[type="submit"]');
+
+  const role = String(form.get('role') || 'agent');
+  const dailyTarget = Number(form.get('target'));
+
+  const payload = {
+    agent_id: String(form.get('agent_id') || ''),
+    name: String(form.get('name') || '').trim(),
+    email: String(form.get('email') || '').trim().toLowerCase(),
+    region: String(form.get('region') || '').trim(),
+    role,
+    daily_target: role === 'agent' ? dailyTarget : 0,
+    status: String(form.get('status') || '')
+  };
+
+  if (
+    !payload.agent_id ||
+    !payload.name ||
+    !payload.email ||
+    !payload.region ||
+    !payload.email.includes('@') ||
+    !['agent', 'management', 'supervisor'].includes(role) ||
+    !['Active', 'Inactive'].includes(payload.status) ||
+    !Number.isInteger(dailyTarget) ||
+    dailyTarget < 0 ||
+    dailyTarget > 500 ||
+    (role === 'agent' && dailyTarget < 1)
+  ) {
+    return alert('Periksa kembali data User.');
+  }
+
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const { data, error } =
+      await window.hifiSupabase.functions.invoke('manage-agent', {
+        body: payload
+      });
+
+    if (error) throw new Error(error.message);
+    if (!data?.success) {
+      throw new Error(data?.error || 'Update gagal');
+    }
+
+    alert('Data User berhasil diperbarui.');
+
+    closeModal();
+    await loadAgentsFromDatabase();
+    render();
+
+  } catch (err) {
+    alert('Gagal memperbarui User: ' + err.message);
+    console.error('EDIT USER ERROR:', err);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save Changes';
+  }
+}
+
+
+
+async function setAgentStatus(agentId, newStatus) {
+  if(role!=='admin')return alert('Akses ditolak.');
+  const a = state.agents.find(x => x.id === agentId);
+  if (!a) return alert('User tidak ditemukan.');
+
+  if (a.id === state.currentUser?.id) {
+    return alert('Anda tidak dapat menonaktifkan akun yang sedang digunakan.');
+  }
+
+  const action = newStatus === 'Inactive'
+    ? 'menonaktifkan'
+    : 'mengaktifkan kembali';
+
+  if (!confirm(
+    'Apakah Anda yakin ingin ' + action + ' User ' + a.name + '?'
+  )) {
+    return;
+  }
+
+  try {
+    const { data, error } =
+      await window.hifiSupabase.functions.invoke('manage-agent', {
+        body: {
+          agent_id: a.id,
+          name: a.name,
+          email: a.email,
+          region: a.region,
+          role: a.role || 'agent',
+          daily_target: a.role === 'agent'
+            ? Number(a.target || 30)
+            : 0,
+          status: newStatus
+        }
+      });
+
+    if (error) throw new Error(error.message);
+    if (!data?.success) {
+      throw new Error(data?.error || 'Perubahan status gagal');
+    }
+
+    alert('Status User berhasil diubah menjadi ' + newStatus + '.');
+
+    await loadAgentsFromDatabase();
+    render();
+
+  } catch (err) {
+    alert('Gagal mengubah status User: ' + err.message);
+    console.error('USER STATUS ERROR:', err);
+  }
+}
+
+
+async function loadAgentsFromDatabase() {
+  const { data, error } = await window.hifiSupabase
+    .from('agents')
+    .select('id,name,email,region,role,daily_target,status')
+    .order('name');
+
+  if (error) throw error;
+
+  state.agents = (data || []).map(a => ({
+    id: a.id,
+    name: a.name || '',
+    email: a.email || '',
+    region: a.region || '',
+    role: a.role || '',
+    target: a.daily_target || 0,
+    status: a.status || ''
+  }));
+
+  save();
+  render();
+}
+
+let pendingExcelRows = [];
+let pendingExcelFileName = "";
+
+function previewExcel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!window.XLSX) {
+    alert("Library Excel belum berhasil dimuat. Silakan refresh halaman.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    try {
+      const workbook = XLSX.read(event.target.result, {
+        type: "array",
+        cellText: true
+      });
+
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(sheet, {
+        defval: "",
+        raw: false
+      });
+
+      if (!data.length) {
+        alert("File Excel tidak memiliki data.");
+        return;
+      }
+
+      const headers = Object.keys(data[0]).map(h => h.trim().toUpperCase());
+      const required = ["MSISDN", "AREA", "NAMA", "NO ALTERNATIF"];
+      const missing = required.filter(h => !headers.includes(h));
+
+      if (missing.length) {
+        alert("Kolom Excel belum sesuai. Kolom yang kurang: " + missing.join(", "));
+        return;
+      }
+
+      pendingExcelRows = data.map(row => {
+        const normalized = {};
+        Object.keys(row).forEach(key => {
+          normalized[key.trim().toUpperCase()] = row[key];
+        });
+
+        return {
+          MSISDN: String(normalized["MSISDN"] || "").trim(),
+          AREA: String(normalized["AREA"] || "").trim(),
+          NAMA: String(normalized["NAMA"] || "").trim(),
+          "NO ALTERNATIF": String(normalized["NO ALTERNATIF"] || "").trim()
+        };
+      });
+
+      pendingExcelFileName = file.name;
+
+      const preview = pendingExcelRows.slice(0, 10).map(row =>
+        `<tr>
+          <td>${esc(row.MSISDN)}</td>
+          <td>${esc(row.AREA)}</td>
+          <td>${esc(row.NAMA)}</td>
+          <td>${esc(row["NO ALTERNATIF"])}</td>
+        </tr>`
+      ).join("");
+
+      openModal(`
+        <h2>Preview Import Excel</h2>
+        <p>File: ${esc(file.name)}</p>
+        <p>Total baris: <b>${pendingExcelRows.length}</b></p>
+        <p>Berikut maksimal 10 baris pertama:</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>MSISDN</th>
+                <th>AREA</th>
+                <th>NAMA</th>
+                <th>NO ALTERNATIF</th>
+              </tr>
+            </thead>
+            <tbody>${preview}</tbody>
+          </table>
+        </div>
+        <p class="muted">Data lama tidak akan dihapus. MSISDN duplikat akan dilewati.</p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+          <button class="ghost" onclick="closeModal()">Batal</button>
+          <button class="primary" onclick="confirmExcelImport()">Import ke Database</button>
+        </div>
+      `);
+
+    } catch (error) {
+      alert("Gagal membaca Excel: " + error.message);
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+  e.target.value = "";
+}
+
+async function confirmExcelImport() {
+  if (!pendingExcelRows.length) {
+    alert("Tidak ada data untuk diimport.");
+    return;
+  }
+
+  if (!window.hifiSupabase) {
+    alert("Koneksi Supabase belum tersedia.");
+    return;
+  }
+
+  try {
+    const button = document.querySelector("#modal button.primary");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Mengirim data...";
+    }
+
+    const { data, error } = await window.hifiSupabase.functions.invoke(
+      "import-customers",
+      {
+        body: {
+          file_name: pendingExcelFileName,
+          rows: pendingExcelRows
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Import gagal.");
+    }
+
+    closeModal();
+
+    alert(
+      "Import berhasil!\n\n" +
+      "Total baris: " + data.total_rows +
+      "\nPelanggan baru: " + data.imported_rows +
+      "\nDuplikat: " + data.duplicate_rows +
+      "\nGagal: " + data.failed_rows +
+      "\nBerhasil di-assign: " + data.assigned_rows +
+      "\nBelum memiliki Agent: " + data.unassigned_rows
+    );
+
+    pendingExcelRows = [];
+    pendingExcelFileName = "";
+
+  } catch (error) {
+    alert("Import gagal: " + (error.message || error));
+    const button = document.querySelector("#modal button.primary");
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Import ke Database";
+    }
+  }
+}
+
+function exportCSV(){let exportTasks=role==='agent'?tasksFor(agentEmail):state.tasks;let rows=[['AssignmentID','CustomerID','PhoneNumber','Region','AgentEmail','AssignmentDate','Status','Attempts','ContactOutcome','SurveyResult','IssueCategory','SatisfactionScore','Remarks','CallbackDate'],...exportTasks.map(t=>{let c=customer(t.customerId);return [t.id,t.customerId,c.phone,c.region,t.agent,t.date,t.status,t.attempts,t.outcome,t.survey,t.issue,t.score,t.remarks,t.callback]})];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hifi-cx-assignments-demo.csv';a.click();URL.revokeObjectURL(a.href)}
+
+async function initAuth() {
+  const loginScreen = document.getElementById('loginScreen');
+  const loginForm = document.getElementById('loginForm');
+  const loginError = document.getElementById('loginError');
+
+  loginScreen.style.display = 'flex';
+
+  const { data, error } =
+    await window.hifiSupabase.auth.getSession();
+
+  if (error) {
+    loginError.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    await loadUserProfile(data.session.user);
+  }
+
+  loginForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    loginError.textContent = 'Signing in...';
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    const { data, error } =
+      await window.hifiSupabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      loginError.textContent = error.message;
+      return;
+    }
+
+    await loadUserProfile(data.user);
+  });
+
+  window.hifiSupabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') {
+      loginScreen.style.display = 'flex';
+    }
+  });
+}
+
+
+window.loadCustomersFromDatabase = async function() {
+  try {
+    const { data, error } = await window.hifiSupabase
+      .from('customers')
+      .select('id,customer_id,phone,name,region,area,alternate_phone,product,service_status,priority')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    state.customers = (data || []).map(c => ({
+      id: c.customer_id,
+      dbId: c.id,
+      phone: c.phone || '',
+      name: c.name || '',
+      region: c.region || '',
+      area: c.area || c.region || '',
+      alternate_phone: c.alternate_phone || '',
+      product: c.product || 'HiFi Air',
+      service: c.service_status || 'Active',
+      priority: c.priority || 'Normal'
+    }));
+
+    console.log('CUSTOMERS LOADED:', state.customers.length);
+    return true;
+
+  } catch (error) {
+    console.error('CUSTOMER DATABASE ERROR:', error);
+    alert('Gagal memuat Customer Database: ' + error.message);
+    return false;
+  }
+}
+
+window.loadAssignmentsFromDatabase = async function() {
+  try {
+    const db = window.hifiSupabase;
+
+    // 1. Load agents dari Supabase
+    const { data: agents, error: agentError } = await db
+  .from('agents')
+  .select('id,name,email,region,role,daily_target,status');
+
+    if (agentError) throw agentError;
+
+   state.agents = (agents || []).map(a => ({
+  id: a.id,
+  name: a.name || '',
+  email: a.email || '',
+  region: a.region || '',
+  role: a.role || '',
+  target: a.daily_target || 0,
+  status: a.status || ''
+}));
+
+    // 2. Load assignments dari Supabase
+    const { data: assignments, error: assignmentError } = await db
+      .from('assignments')
+      .select('id,customer_id,agent_id,assignment_date,status,attempts')
+      .order('assignment_date', { ascending: false });
+
+    if (assignmentError) throw assignmentError;
+
+    // 3. Load surveys
+    const ids = (assignments || []).map(t => t.id);
+
+    let surveys = [];
+    let followups = [];
+
+    if (ids.length) {
+      const { data, error } = await db
+        .from('surveys')
+        .select('assignment_id,contact_outcome,survey_result,issue_category,satisfaction_score,remarks')
+        .in('assignment_id', ids);
+
+      if (error) throw error;
+      surveys = data || [];
+
+      // 4. Load followups
+      const { data: followupData, error: followupError } = await db
+        .from('followups')
+        .select('assignment_id,callback_date,status,notes')
+        .in('assignment_id', ids);
+
+      if (followupError) throw followupError;
+      followups = followupData || [];
+    }
+
+    const surveyMap = {};
+    surveys.forEach(s => surveyMap[s.assignment_id] = s);
+
+    const followupMap = {};
+    followups.forEach(f => followupMap[f.assignment_id] = f);
+
+    // 5. Replace prototype tasks dengan data database
+    state.tasks = (assignments || []).map(t => {
+      const c = state.customers.find(x => x.dbId === t.customer_id);
+      const a = state.agents.find(x => x.id === t.agent_id);
+      const s = surveyMap[t.id] || {};
+      const f = followupMap[t.id] || {};
+
+      return {
+        id: t.id,
+        customerId: c ? c.id : '',
+        agent: a ? a.email : '',
+        date: t.assignment_date || '',
+        status: t.status || 'Assigned',
+        attempts: t.attempts || 0,
+        outcome: s.contact_outcome || '',
+        survey: s.survey_result || '',
+        issue: s.issue_category || '',
+        score: s.satisfaction_score || '',
+        remarks: s.remarks || f.notes || '',
+        callback: f.callback_date || ''
+      };
+    });
+
+    console.log('AGENTS LOADED:', state.agents.length);
+    console.log('CUSTOMERS LOADED:', state.customers.length);
+    console.log('ASSIGNMENTS LOADED:', state.tasks.length);
+
+    return true;
+
+  } catch (error) {
+    console.error('ASSIGNMENTS DATABASE ERROR:', error);
+    alert('Gagal memuat Daily Assignments: ' + error.message);
+    return false;
+  }
+};
+
+
+async function loadUserProfile(user) {
+  const loginScreen = document.getElementById('loginScreen');
+  const loginError = document.getElementById('loginError');
+
+  loginScreen.style.display = 'flex';
+  loginError.textContent = 'Checking account...';
+
+  try {
+    const { data: profile, error } = await window.hifiSupabase
+      .from('agents')
+      .select('id,name,email,role,status')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!profile) {
+      loginError.textContent =
+        'PROFILE NOT FOUND. Auth UID does not match agents.id.';
+      return;
+    }
+
+    if (profile.status !== 'Active') {
+      loginError.textContent =
+        'ACCOUNT INACTIVE. Status: ' + profile.status;
+      return;
+    }
+
+    if (!['supervisor', 'management', 'agent'].includes(profile.role)) {
+      loginError.textContent = 'INVALID ROLE: ' + profile.role;
+      return;
+    }
+
+    role = profile.role === 'supervisor' ? 'admin' : profile.role;
+    page = 'overview';
+    state.currentUser = {id:profile.id,name:profile.name};
+    document.body.dataset.role=role;
+    agentEmail = profile.email;
+
+    document.getElementById('avatar').textContent =
+      profile.name.substring(0, 2).toUpperCase();
+
+    const roleLabel = document.getElementById('userRoleLabel');
+    if (roleLabel) {
+      roleLabel.textContent = profile.role.toUpperCase();
+    }
+
+    loginScreen.style.display = 'none';
+    loginError.textContent = '';
+
+    await window.loadCustomersFromDatabase();
+await window.loadAssignmentsFromDatabase();
+    
+    render();
+
+  } catch (err) {
+    loginError.textContent = 'SYSTEM ERROR: ' + err.message;
+    console.error('LOGIN SYSTEM ERROR:', err);
+  }
+}
+
+window.logoutUser = async function() {
+  try {
+    const { error } = await window.hifiSupabase.auth.signOut();
+
+    if (error) {
+      alert('Logout failed: ' + error.message);
+      return;
+    }
+
+    location.reload();
+
+  } catch (err) {
+    alert('Logout error: ' + err.message);
+  }
+};
+
+
+
+/* CX Analytics: use survey records already loaded from Supabase. */
+const CONTACT_OUTCOMES=['Reached','Not Reached','Wrong Number'];
+const ISSUE_CATEGORIES=['None','Network','Device','Billing','Installation','Application','Other'];
+function cxCountChart(title,tasks,field,categories){
+  const counts=categories.map(name=>({name,count:tasks.filter(t=>t[field]===name).length}));
+  const total=counts.reduce((sum,x)=>sum+x.count,0);
+  const rows=counts.map(item=>{
+    const percentage=total?item.count/total*100:0;
+    return `<div class="cx-chart-row"><div class="cx-chart-label"><span>${esc(item.name)}</span><strong>${item.count}</strong></div><div class="cx-chart-track"><div class="cx-chart-fill" style="width:${percentage}%"></div></div></div>`;
+  }).join('');
+  return `<section class="panel cx-chart-panel"><h3>${esc(title)}</h3>${rows}<div class="cx-chart-note">Total tercatat: ${total}</div></section>`;
+}
+function cxCSATStats(tasks){
+  const valid=tasks.filter(t=>t.outcome==='Reached'&&t.score!==''&&t.score!==null&&t.score!==undefined&&Number.isInteger(Number(t.score))&&Number(t.score)>=1&&Number(t.score)<=5);
+  const satisfied=valid.filter(t=>Number(t.score)>=4).length;
+  return {valid:valid.length,satisfied,percentage:valid.length?satisfied/valid.length*100:0};
+}
+function cxCSATChart(tasks){
+  const {valid,satisfied,percentage}=cxCSATStats(tasks);
+  return `<section class="panel cx-chart-panel"><h3>CSAT Performance</h3><div class="cx-csat-value">${valid?percentage.toFixed(1)+'%':'N/A'}</div><div class="cx-chart-track"><div class="cx-chart-fill" style="width:${percentage}%"></div></div><div class="cx-chart-note">Pelanggan puas: ${satisfied}<br>Skor valid: ${valid}<br>Kriteria: Reached + Score 4–5 dari skor valid 1–5</div></section>`;
+}
+function cxAnalyticsCharts(tasks){
+  return `<div class="cx-chart-grid">${cxCountChart('Contact Outcome',tasks,'outcome',CONTACT_OUTCOMES)}${cxCountChart('Issue Category',tasks.filter(t=>t.outcome==='Reached'),'issue',ISSUE_CATEGORIES)}${cxCSATChart(tasks)}</div>`;
+}
+
+
+/* Executive Analytics, all visuals calculated from loaded Supabase records. */
+let analyticsStart='',analyticsEnd='',analyticsAgent='';
+function analyticsScopedTasks(){return scopedTasks().filter(t=>(!analyticsStart||t.date>=analyticsStart)&&(!analyticsEnd||t.date<=analyticsEnd)&&(!analyticsAgent||t.agent===analyticsAgent));}
+function analyticsFilters(withAgent){
+ const regions=[...new Set(state.customers.map(c=>c.region).filter(Boolean))].sort();
+ return `<div class="analytics-filters"><label for="anStart">Dari</label><input id="anStart" class="field" type="date" value="${esc(analyticsStart)}" onchange="analyticsStart=this.value;render()"><label for="anEnd">Sampai</label><input id="anEnd" class="field" type="date" value="${esc(analyticsEnd)}" onchange="analyticsEnd=this.value;render()"><label for="anRegion">Wilayah</label><select id="anRegion" class="field" onchange="dashboardRegion=this.value;render()"><option value="">Seluruh Sumatera</option>${regions.map(r=>`<option value="${esc(r)}" ${dashboardRegion===r?'selected':''}>${esc(r)}</option>`).join('')}</select>${withAgent?`<label for="anAgent">Agent</label><select id="anAgent" class="field" onchange="analyticsAgent=this.value;render()"><option value="">Semua Agent</option>${operational().filter(a=>!dashboardRegion||a.region===dashboardRegion).map(a=>`<option value="${esc(a.email)}" ${analyticsAgent===a.email?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`:''}<button class="ghost smallbtn" onclick="analyticsStart='';analyticsEnd='';dashboardRegion='';analyticsAgent='';render()">Reset</button></div>`;
+}
+function analyticsBars(tasks,field,categories){
+ const items=categories.map(label=>({label,n:tasks.filter(t=>t[field]===label).length})).sort((a,b)=>b.n-a.n),max=Math.max(1,...items.map(x=>x.n));
+ return items.map(x=>`<div class="analytics-bar-row"><span>${esc(x.label)}</span><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:${x.n/max*100}%"></div></div><b>${x.n}</b></div>`).join('')+`<p class="analytics-caption">${tasks.length} kontak Reached · jumlah per kategori</p>`;
+}
+function analyticsDonut(tasks){
+ const colors=['#20a463','#f56d50','#aeb7bf'],counts=CONTACT_OUTCOMES.map(x=>tasks.filter(t=>t.outcome===x).length),total=counts.reduce((a,b)=>a+b,0);
+ let from=0;const segments=counts.map((n,i)=>{const a=from;from+=total?n/total*100:0;return `${colors[i]} ${a}% ${from}%`});
+ const bg=total?`conic-gradient(${segments.join(',')})`:'#eef0f2';
+ return `<div class="analytics-donut-wrap"><div class="analytics-donut" style="background:${bg}"><div class="analytics-donut-hole"><strong>${total}</strong><small>Hasil kontak</small></div></div><div class="analytics-donut-list">${CONTACT_OUTCOMES.map((name,i)=>`<div><span><i style="display:inline-block;width:9px;height:9px;background:${colors[i]};margin-right:6px;border-radius:2px"></i>${esc(name)}</span><b>${counts[i]} (${total?rate(counts[i],total):0}%)</b></div>`).join('')}</div></div><p class="analytics-caption">Belum ada hasil kontak: ${tasks.length-total}</p>`;
+}
+function analyticsScores(tasks){
+ const valid=tasks.filter(t=>t.outcome==='Reached'&&Number.isInteger(Number(t.score))&&Number(t.score)>=1&&Number(t.score)<=5&&t.score!==''&&t.score!=null),counts=[1,2,3,4,5].map(i=>valid.filter(t=>Number(t.score)===i).length),max=Math.max(1,...counts);
+ return `<div class="analytics-score">${counts.map((n,i)=>`<div class="analytics-score-col"><b>${n}</b><span style="height:${Math.max(n?4:0,n/max*125)}px;background:${i>=3?'#22a66a':i===2?'#b6bdc5':'#f47761'}"></span><small>${i+1}</small></div>`).join('')}</div><p class="analytics-caption">${valid.length} skor valid, hanya Contact Outcome = Reached</p>`;
+}
+function analyticsTrend(tasks,mode){
+ const dates=[...new Set(tasks.map(t=>t.date).filter(Boolean))].sort().slice(-7);
+ if(!dates.length)return '<div class="analytics-empty">Belum ada data pada periode ini.</div>';
+ const series=dates.map(d=>{const ts=tasks.filter(t=>t.date===d),at=ts.filter(t=>Number(t.attempts)>0).length,re=ts.filter(t=>t.outcome==='Reached').length,cs=cxCSATStats(ts),done=ts.filter(t=>t.status==='Completed').length;return mode==='cx'?[cs.valid?cs.percentage:null,at?re/at*100:null]:[ts.length?done/ts.length*100:null];});
+ const colors=['#e4b900','#25272a'],w=600,h=235,left=42,right=15,top=15,bottom=38,plotW=w-left-right,plotH=h-top-bottom;
+ const x=i=>left+(dates.length===1?plotW/2:i*plotW/(dates.length-1)),y=v=>top+(100-v)*plotH/100;
+ const grid=[0,25,50,75,100].map(v=>`<line x1="${left}" y1="${y(v)}" x2="${w-right}" y2="${y(v)}" stroke="#e8ebed"/><text x="${left-7}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#69737a">${v}%</text>`).join('');
+ const paths=colors.slice(0,mode==='cx'?2:1).map((color,k)=>{let chunks=[],chunk=[];series.forEach((a,i)=>{if(a[k]===null){if(chunk.length)chunks.push(chunk);chunk=[];}else chunk.push([x(i),y(a[k])]);});if(chunk.length)chunks.push(chunk);return chunks.map(points=>`<polyline points="${points.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="white" stroke="${color}" stroke-width="2"/>`).join('')}`).join('');}).join('');
+ return `<svg class="analytics-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik tren ${mode==='cx'?'CSAT dan Contactability':'completion rate'}">${grid}${paths}${dates.map((d,i)=>`<text x="${x(i)}" y="${h-13}" text-anchor="middle" font-size="11" fill="#69737a">${esc(d.slice(5))}</text>`).join('')}</svg><div class="analytics-legend"><span><i style="background:#e4b900"></i>${mode==='cx'?'CSAT':'Completion rate'}</span>${mode==='cx'?'<span><i style="background:#25272a"></i>Contactability</span>':''}</div><p class="analytics-caption">Berdasarkan tanggal assignment. Titik tanpa skor valid tidak diplot.</p>`;
+}
+function analyticsProductivity(tasks,agents){
+ if(!agents.length)return '<div class="analytics-empty">Belum ada Agent.</div>';
+ return agents.slice(0,12).map(a=>{const ts=tasks.filter(t=>t.agent===a.email),done=ts.filter(t=>t.status==='Completed').length,max=Math.max(1,ts.length);return `<div style="margin:14px 0"><div class="cx-chart-label"><b>${esc(a.name)}</b><span>${done} / ${ts.length}</span></div><div class="analytics-stack"><span style="width:${ts.length/max*100}%;background:#25272a;position:relative"><span style="display:block;width:${ts.length?done/ts.length*100:0}%;height:100%;background:#ffd400"></span></span></div></div>`;}).join('')+'<div class="analytics-legend"><span><i style="background:#25272a"></i>Assigned</span><span><i style="background:#ffd400"></i>Completed</span></div>';
+}
+function analyticsContactByAgent(tasks,agents){
+ if(!agents.length)return '<div class="analytics-empty">Belum ada Agent.</div>';
+ return agents.slice(0,12).map(a=>{const ts=tasks.filter(t=>t.agent===a.email&&Number(t.attempts)>0),re=ts.filter(t=>t.outcome==='Reached').length,p=rate(re,ts.length);return `<div style="margin:13px 0"><div class="cx-chart-label"><b>${esc(a.name)}</b><span>${ts.length?p+'%':'N/A'} (${re}/${ts.length})</span></div><div class="analytics-stack"><span style="width:${p}%;background:#20a463"></span><span style="width:${ts.length?100-p:0}%;background:#f56d50"></span></div></div>`;}).join('')+'<div class="analytics-legend"><span><i style="background:#20a463"></i>Reached</span><span><i style="background:#f56d50"></i>Other attempted</span></div>';
+}
+function analyticsAgentCSAT(tasks,agents){
+ if(!agents.length)return '<div class="analytics-empty">Belum ada Agent.</div>';
+ return agents.slice(0,12).map(a=>{const c=cxCSATStats(tasks.filter(t=>t.agent===a.email));return `<div class="analytics-bar-row"><span>${esc(a.name)}</span><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:${c.percentage}%"></div></div><b>${c.valid?c.percentage.toFixed(0)+'%':'N/A'}</b></div>`;}).join('')+'<p class="analytics-caption">CSAT = skor 4–5 / skor valid 1–5, hanya Reached.</p>';
+}
+function analyticsRegionTable(tasks){
+ const regions=[...new Set(state.customers.map(c=>c.region).filter(Boolean))].filter(r=>!dashboardRegion||r===dashboardRegion).sort();
+ const rows=regions.map(r=>{const ts=tasks.filter(t=>customer(t.customerId).region===r),at=ts.filter(t=>Number(t.attempts)>0).length,re=ts.filter(t=>t.outcome==='Reached').length,c=cxCSATStats(ts);return `<tr><td><b>${esc(r)}</b></td><td>${ts.length}</td><td>${at?rate(re,at)+'%':'N/A'}</td><td>${c.valid?c.percentage.toFixed(1)+'%':'N/A'}</td><td>${c.valid}</td></tr>`;}).join('');
+ return table(['Wilayah','Assigned','Contactability','CSAT','Skor Valid'],rows);
+}
+
+if(window.hifiSupabase){initAuth().catch(e=>{console.error(e);document.getElementById('loginScreen').style.display='flex';document.getElementById('loginError').textContent='Login initialization failed: '+e.message;});}else{document.getElementById('loginScreen').style.display='flex';document.getElementById('loginError').textContent='Supabase config tidak ditemukan. Periksa supabase-config.js.';}
+</script>
+
+<div id="modalback" class="modalback" style="display:none">
+  <div id="modal" style="
+    background:#ffffff;
+    color:#172b24;
+    width:min(620px,90vw);
+    max-height:85vh;
+    overflow:auto;
+    padding:28px;
+    border-radius:16px;
+    box-sizing:border-box;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:100000;
+  "></div>
+</div>
+
+</body>
+
+</html>
