@@ -610,8 +610,9 @@ async function saveSurvey(e, id) {
   const remarks = f.get('remarks');
 
   const status =
+    outcome === 'Wrong Number' ? 'Completed' :
+    outcome === 'Not Reached' ? 'No Answer' :
     survey === 'Callback' ? 'Callback' :
-    (outcome === 'Not Reached' || outcome === 'Wrong Number') ? 'No Answer' :
     survey ? 'Completed' : 'In Progress';
 
   const button = e.target.querySelector('button.primary');
